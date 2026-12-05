@@ -1,0 +1,2722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOYS VS GIRLS: WALL PUSH BATTLE — Two Champions TikTok Live Overlay</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --boys-cyan: #00f0ff;
+      --boys-blue: #2563eb;
+      --girls-pink: #ff2a85;
+      --girls-magenta: #db2777;
+      --bg-dark: #07080e;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-arcade {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* 9:16 Vertical TikTok Live Stage */
+    #stream-stage {
+      aspect-ratio: 9 / 16;
+      height: min(92vh, 860px);
+      max-width: 96vw;
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.14),
+        0 -14px 48px rgba(0, 240, 255, 0.28),
+        0 14px 48px rgba(255, 42, 133, 0.28),
+        0 25px 70px rgba(0, 0, 0, 0.92);
+      background: #0a0c16;
+      transition: all 0.25s ease;
+    }
+
+    /* OBS Clean Fullscreen Mode */
+    body.obs-fullscreen #simulator-panel {
+      display: none !important;
+    }
+    body.obs-fullscreen #main-wrapper {
+      padding: 0 !important;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    body.obs-fullscreen #stream-stage {
+      height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* OBS Chroma Key Green Screen Mode */
+    #stream-stage.chroma-mode {
+      background: #00ff00 !important;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+    }
+
+    /* TikTok Gift Banner Animation */
+    @keyframes giftPopSlide {
+      0% { transform: translateX(-115%) scale(0.9); opacity: 0; }
+      14% { transform: translateX(0) scale(1.03); opacity: 1; }
+      24% { transform: translateX(0) scale(1); opacity: 1; }
+      84% { transform: translateX(0) scale(1); opacity: 1; }
+      100% { transform: translateX(115%) scale(0.95); opacity: 0; }
+    }
+    .gift-banner-anim {
+      animation: giftPopSlide 3.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Chat Top Fade Mask */
+    .chat-mask {
+      mask-image: linear-gradient(to bottom, transparent 0%, black 26%, black 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 26%, black 100%);
+    }
+
+    /* Button Press Feel */
+    .sim-btn {
+      transition: transform 0.08s ease, filter 0.15s ease, background-color 0.15s ease;
+    }
+    .sim-btn:active {
+      transform: scale(0.94);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row items-center justify-center p-3 lg:p-5 gap-6">
+
+  <!-- MAIN STUDIO WRAPPER -->
+  <div id="main-wrapper" class="w-full max-w-[1480px] flex flex-col lg:flex-row items-center justify-center gap-6">
+
+    <!-- =========================================================
+         LEFT / CENTER: 9:16 VERTICAL TIKTOK LIVE STREAM VIEWPORT
+    ========================================================= -->
+    <div id="stream-stage" class="flex-shrink-0 select-none">
+      <!-- Interactive Tug-of-War Game Canvas -->
+      <canvas id="gameCanvas" class="w-full h-full block cursor-pointer"></canvas>
+
+      <!-- =======================================================
+           TOP HUD: STREAM STATUS, MVP BAR & BOYS CHAMPION BANNER
+      ======================================================= -->
+      <div class="absolute top-0 left-0 right-0 p-3 pointer-events-none flex flex-col gap-1.5 z-10">
+        
+        <!-- Live Badge, Round Timer & Match Score Pill -->
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            <span class="text-[10px] font-black tracking-wider uppercase text-white">LIVE</span>
+            <span class="text-white/25">|</span>
+            <span id="hud-round-label" class="text-[10px] font-arcade font-bold text-amber-300">R1</span>
+            <span class="text-white/25">•</span>
+            <span id="hud-timer" class="text-[10px] font-arcade font-bold text-white tabular-nums">01:30</span>
+          </div>
+
+          <!-- Center Match Scoreboard: BOYS X - Y GIRLS -->
+          <div class="flex items-center gap-1.5 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20 shadow-lg">
+            <span class="text-[10px] font-arcade font-black text-[#00f0ff]">BOYS</span>
+            <span id="score-boys-wins" class="font-arcade text-xs font-black px-1.5 py-0.2 rounded bg-[#00f0ff]/20 text-[#00f0ff]">0</span>
+            <span class="text-[9px] font-black text-white/50">VS</span>
+            <span id="score-girls-wins" class="font-arcade text-xs font-black px-1.5 py-0.2 rounded bg-[#ff2a85]/20 text-[#ff2a85]">0</span>
+            <span class="text-[10px] font-arcade font-black text-[#ff2a85]">GIRLS</span>
+          </div>
+
+          <!-- Total Supporters Counter -->
+          <div class="bg-black/70 backdrop-blur-md px-2 py-1 rounded-full border border-white/15">
+            <span id="hud-total-players" class="text-[10px] font-extrabold text-slate-200">0 Fans</span>
+          </div>
+        </div>
+
+        <!-- TOP 3 MVP SUPPORTERS STRIP -->
+        <div class="flex items-center justify-between gap-1 bg-black/65 backdrop-blur-md rounded-xl px-2.5 py-1 border border-white/10">
+          <div class="flex items-center gap-1 flex-1 min-w-0">
+            <span class="text-[11px]">👑</span>
+            <span id="mvp-1-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500 flex-shrink-0"></span>
+            <span id="mvp-1-name" class="text-[10px] font-extrabold text-amber-300 truncate">---</span>
+            <span id="mvp-1-score" class="text-[9px] font-bold text-white/75 ml-auto">0</span>
+          </div>
+          <span class="text-white/15">|</span>
+          <div class="flex items-center gap-1 flex-1 min-w-0">
+            <span class="text-[11px]">🥈</span>
+            <span id="mvp-2-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500 flex-shrink-0"></span>
+            <span id="mvp-2-name" class="text-[10px] font-bold text-slate-200 truncate">---</span>
+            <span id="mvp-2-score" class="text-[9px] font-bold text-white/60 ml-auto">0</span>
+          </div>
+          <span class="text-white/15">|</span>
+          <div class="flex items-center gap-1 flex-1 min-w-0">
+            <span class="text-[11px]">🥉</span>
+            <span id="mvp-3-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500 flex-shrink-0"></span>
+            <span id="mvp-3-name" class="text-[10px] font-bold text-amber-500 truncate">---</span>
+            <span id="mvp-3-score" class="text-[9px] font-bold text-white/60 ml-auto">0</span>
+          </div>
+        </div>
+
+        <!-- BOYS CHAMPION HEADER BANNER (TOP BASE) -->
+        <div class="bg-gradient-to-r from-blue-950/90 via-cyan-950/85 to-blue-950/90 backdrop-blur-md rounded-2xl px-3 py-1.5 border border-[#00f0ff]/45 shadow-[0_4px_20px_rgba(0,240,255,0.2)] flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-xl bg-[#00f0ff]/20 border border-[#00f0ff]/60 flex items-center justify-center text-sm shadow-inner">
+              👦
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-arcade text-xs font-black tracking-wider text-[#00f0ff]">BOY CHAMPION</span>
+                <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-[#00f0ff]/20 text-cyan-200 border border-[#00f0ff]/30">Type "1" or "B"</span>
+              </div>
+              <div class="text-[10px] font-semibold text-cyan-200/85">
+                <span id="boys-count">0</span> Supporters • Tap Top Half
+              </div>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-cyan-300/80">POWER</div>
+            <div id="boys-force-text" class="font-arcade text-sm font-black text-[#00f0ff] tabular-nums">100 N</div>
+          </div>
+        </div>
+
+        <!-- FLOATING TIKTOK GIFT ALERT PILLS -->
+        <div id="gift-alert-container" class="flex flex-col gap-1.5 mt-0.5 min-h-[40px]"></div>
+      </div>
+
+      <!-- =======================================================
+           CENTER K.O. VICTORY / COUNTDOWN OVERLAY MODAL
+      ======================================================= -->
+      <div id="victory-overlay" class="absolute inset-0 bg-black/65 backdrop-blur-sm pointer-events-none flex flex-col items-center justify-center text-center p-5 opacity-0 scale-95 transition-all duration-300 z-30">
+        <div id="victory-card" class="w-full max-w-[310px] rounded-3xl p-5 border-2 border-amber-300 bg-gradient-to-b from-slate-900/95 to-slate-950/95 shadow-[0_0_50px_rgba(250,204,21,0.45)] flex flex-col items-center gap-2">
+          <span class="text-4xl">💥🏆</span>
+          <div id="victory-subtitle" class="text-[11px] font-black tracking-widest uppercase text-amber-300">K.O. KNOCKOUT!</div>
+          <div id="victory-title" class="font-arcade text-2xl font-black text-white">BOYS WIN!</div>
+          <div class="w-full bg-white/5 rounded-2xl p-2.5 border border-white/10 mt-1">
+            <div class="text-[10px] font-bold uppercase text-slate-400">CHAMPION MVP</div>
+            <div id="victory-mvp" class="text-sm font-black text-amber-300 truncate">@StreamKing_99</div>
+          </div>
+          <div id="victory-countdown" class="mt-2 text-xs font-arcade font-bold text-white/80">Next round in 4s...</div>
+        </div>
+      </div>
+
+      <!-- =======================================================
+           BOTTOM HUD: LIVE CHAT OVERLAY & GIRLS CHAMPION BANNER
+      ======================================================= -->
+      <div class="absolute bottom-0 left-0 right-0 p-3 pointer-events-none flex flex-col gap-1.5 z-10">
+        
+        <!-- Compact Translucent Live Chat Feed -->
+        <div id="live-chat-feed" class="w-[78%] h-24 overflow-hidden flex flex-col justify-end gap-1 chat-mask">
+          <!-- Chat bubbles injected dynamically -->
+        </div>
+
+        <!-- GIRLS CHAMPION HEADER BANNER (BOTTOM BASE) -->
+        <div class="bg-gradient-to-r from-pink-950/90 via-rose-950/85 to-pink-950/90 backdrop-blur-md rounded-2xl px-3 py-1.5 border border-[#ff2a85]/50 shadow-[0_-4px_20px_rgba(255,42,133,0.22)] flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-xl bg-[#ff2a85]/20 border border-[#ff2a85]/60 flex items-center justify-center text-sm shadow-inner">
+              👧
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-arcade text-xs font-black tracking-wider text-[#ff2a85]">GIRL CHAMPION</span>
+                <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-[#ff2a85]/20 text-pink-200 border border-[#ff2a85]/30">Type "2" or "G"</span>
+              </div>
+              <div class="text-[10px] font-semibold text-pink-200/85">
+                <span id="girls-count">0</span> Supporters • Tap Bottom Half
+              </div>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-pink-300/80">POWER</div>
+            <div id="girls-force-text" class="font-arcade text-sm font-black text-[#ff2a85] tabular-nums">100 N</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exit OBS Fullscreen Floating Button -->
+      <button id="exit-fullscreen-btn" onclick="toggleFullscreen()" class="hidden fixed top-4 right-4 z-50 bg-black/80 hover:bg-black text-white text-xs font-bold px-3.5 py-2 rounded-full border border-white/25 shadow-lg">
+        ✕ Exit OBS View
+      </button>
+    </div>
+
+    <!-- =========================================================
+         RIGHT SIDE PANEL: TIKTOK LIVE CONNECTION & SIMULATOR DECK
+    ========================================================= -->
+    <div id="simulator-panel" class="w-full max-w-[540px] bg-[#10121e] border border-white/10 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5 max-h-[94vh] overflow-y-auto">
+      
+      <!-- Header & OBS Capture Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#00f0ff]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff2a85] -ml-1"></span>
+            <h1 class="font-arcade text-sm sm:text-base font-black tracking-wide text-white">CHAMPIONS WALL CLASH</h1>
+          </div>
+          <p class="text-[11px] text-slate-400">Connect real TikTok Live or test with simulator tools</p>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btn-sound" onclick="toggleSound()" title="Toggle Web Audio SFX" class="sim-btn p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm">
+            🔊
+          </button>
+          <button id="btn-chroma" onclick="toggleChroma()" title="OBS Chroma Key Green Screen" class="sim-btn px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-xs font-bold">
+            🟩 Chroma
+          </button>
+          <button onclick="toggleFullscreen()" title="OBS Clean Fullscreen" class="sim-btn px-2.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 text-xs font-bold">
+            ⛶ OBS Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           REAL TIKTOK LIVE CONNECTION ENGINE (MULTI-METHOD BRIDGE)
+      ========================================================= -->
+      <div class="bg-gradient-to-br from-slate-900/95 to-indigo-950/40 rounded-2xl p-3.5 border border-[#00f0ff]/30 flex flex-col gap-2.5 shadow-lg">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-black uppercase tracking-wider text-white">🔗 TikTok Live Bridge</span>
+            <span id="live-ws-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/35">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+              <span>DISCONNECTED</span>
+            </span>
+          </div>
+
+          <button id="btn-toggle-bridge-drawer" onclick="toggleBridgeDrawer()" class="sim-btn text-[11px] font-bold text-[#00f0ff] hover:underline">
+            Hide Settings ▲
+          </button>
+        </div>
+
+        <!-- Collapsible Connection Settings Drawer -->
+        <div id="bridge-settings-drawer" class="flex flex-col gap-2.5 pt-1 border-t border-white/10">
+          <!-- Method Tabs -->
+          <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-white/10 text-[10px] font-extrabold">
+            <button id="tab-method-tikfinity" onclick="selectBridgeMethod('tikfinity')" class="py-1.5 px-2 rounded-lg bg-[#00f0ff] text-slate-950 transition-all">
+              TikFinity / Local
+            </button>
+            <button id="tab-method-relay" onclick="selectBridgeMethod('relay')" class="py-1.5 px-2 rounded-lg text-slate-400 hover:text-white transition-all">
+              Custom WS Relay
+            </button>
+            <button id="tab-method-api" onclick="selectBridgeMethod('api')" class="py-1.5 px-2 rounded-lg text-slate-400 hover:text-white transition-all">
+              JS / OBS API
+            </button>
+          </div>
+
+          <!-- Method A & B: WebSocket URL + Optional @Username -->
+          <div id="bridge-ws-fields" class="flex flex-col gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] font-bold text-slate-400 mb-0.5">WebSocket Endpoint URL</label>
+                <input id="ws-url-input" type="text" value="ws://localhost:21213/" placeholder="ws://localhost:21213/"
+                  class="w-full bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-mono text-cyan-200 focus:outline-none focus:border-[#00f0ff]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[10px] font-bold text-slate-400 mb-0.5">TikTok @Username (Relay)</label>
+                <input id="tiktok-handle-input" type="text" placeholder="@yourhandle"
+                  class="w-full bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-[#ff2a85]" />
+              </div>
+            </div>
+
+            <!-- Gift Routing & Auto-Reconnect Options -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-0.5">Gift-to-Team Routing</label>
+                <select id="gift-routing-mode" class="w-full bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-200 focus:outline-none">
+                  <option value="smart" selected>Smart (Viewer Team + Gift Theme)</option>
+                  <option value="balance">Underdog Auto-Balance</option>
+                  <option value="theme_only">Strict Gift Theme (Rose=Girls, GG=Boys)</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-1 pt-2 sm:pt-3">
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer">
+                  <input id="chk-auto-reconnect" type="checkbox" checked class="accent-[#00f0ff] rounded" />
+                  <span>Auto-Reconnect</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer">
+                  <input id="chk-pause-bots-live" type="checkbox" checked class="accent-[#ff2a85] rounded" />
+                  <span>Auto-Pause Test Bots on Live</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Connect / Disconnect + Copy Node Relay Script Buttons -->
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <button id="btn-ws-connect" onclick="toggleTikTokConnection()" class="sim-btn flex-1 py-2 px-3 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-[#00f0ff] to-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20">
+                ⚡ Connect to TikTok Live
+              </button>
+              <button id="btn-copy-relay" onclick="copyNodeRelayScript()" class="sim-btn py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-extrabold text-amber-200">
+                📋 Copy Node.js Relay
+              </button>
+            </div>
+            <div id="bridge-status-msg" class="text-[10px] text-slate-400 leading-tight">
+              Ready: Open <b>TikFinity / IndoFinity</b> (WebSocket Server port 21213) or use the Node.js relay script, then click Connect.
+            </div>
+          </div>
+
+          <!-- Method C: Direct JS / PostMessage API Info -->
+          <div id="bridge-api-fields" class="hidden flex-col gap-1.5 bg-slate-950/80 p-2.5 rounded-xl border border-white/10 text-[10px] text-slate-300">
+            <div class="font-extrabold text-[#00f0ff]">Global Browser / OBS Injection API:</div>
+            <code class="block bg-black/70 p-2 rounded-lg text-[10px] text-emerald-300 font-mono overflow-x-auto">
+              window.tiktokEvent('chat', { uniqueId: 'alex', comment: '1' });<br>
+              window.tiktokEvent('gift', { uniqueId: 'luna', giftName: 'Galaxy', diamondCount: 1000, repeatCount: 1 });<br>
+              window.tiktokEvent('like', { uniqueId: 'alex', likeCount: 15 });<br>
+              window.tiktokEvent('follow', { uniqueId: 'maya' });
+            </code>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           TEST / SIMULATOR SECTION
+      ========================================================= -->
+      <div class="flex items-center gap-2 pt-0.5">
+        <span class="text-[10px] font-black uppercase tracking-widest text-amber-300/90">🧪 Test / Simulator Controls</span>
+        <div class="h-px flex-1 bg-white/10"></div>
+      </div>
+
+      <!-- Auto-Bot Battle Simulator Controls -->
+      <div class="bg-white/[0.03] rounded-2xl p-3 border border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btn-autobot" onclick="toggleAutoBot()" class="sim-btn px-3 py-1.5 rounded-xl font-extrabold text-xs uppercase tracking-wider bg-gradient-to-r from-[#00f0ff] to-[#ff2a85] text-slate-950 shadow-md">
+            ● Auto-Bot: ON
+          </button>
+          <select id="bot-intensity" onchange="updateBotIntensity()" class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200 focus:outline-none">
+            <option value="chill">Chill Pace</option>
+            <option value="hype" selected>Hype Battle</option>
+            <option value="chaos">Chaos Mode 🔥</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="spawnSupporterWave()" class="sim-btn px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white border border-white/10">
+            +6 Fans
+          </button>
+          <button onclick="resetMatch()" class="sim-btn px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold">
+            ↻ Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. Custom @Username & Chat Command Tester -->
+      <div class="bg-white/[0.03] rounded-2xl p-3 border border-white/10 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">1. Viewer Chat & Energy Orb Tester</span>
+          <span class="text-[10px] text-slate-400">Commands: <b class="text-[#00f0ff]">1 / B / boys</b> • <b class="text-[#ff2a85]">2 / G / girls</b></span>
+        </div>
+
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">@</span>
+            <input id="custom-username" type="text" value="TikTok_VIP" maxlength="15" placeholder="Viewer name..."
+              class="w-full bg-slate-950/90 border border-white/15 rounded-xl pl-6 pr-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <button onclick="sendCustomCommand('1')" class="sim-btn px-3 py-1.5 rounded-xl bg-[#00f0ff]/20 hover:bg-[#00f0ff]/30 border border-[#00f0ff]/50 text-[#00f0ff] text-xs font-black">
+            + Boys (1)
+          </button>
+          <button onclick="sendCustomCommand('2')" class="sim-btn px-3 py-1.5 rounded-xl bg-[#ff2a85]/20 hover:bg-[#ff2a85]/30 border border-[#ff2a85]/50 text-[#ff2a85] text-xs font-black">
+            + Girls (2)
+          </button>
+        </div>
+
+        <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+          <input id="custom-chat-input" type="text" placeholder="Type message (e.g., 'boys go!!' or '2')..."
+            class="flex-1 bg-slate-950/90 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-pink-400" />
+          <button type="submit" class="sim-btn px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold text-white">
+            Chat
+          </button>
+        </form>
+      </div>
+
+      <!-- 2. Screen Tap / Like Burst Simulator -->
+      <div class="bg-white/[0.03] rounded-2xl p-3 border border-white/10 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">2. Screen Tap / Like Energy Bursts</span>
+          <span class="text-[10px] text-slate-400">Or click Top/Bottom of arena</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="triggerTapBurst('boys', 15)" class="sim-btn py-2 px-3 rounded-xl bg-gradient-to-r from-blue-600/35 to-cyan-500/35 hover:brightness-110 border border-[#00f0ff]/50 text-xs font-black text-cyan-200 flex items-center justify-center gap-1.5">
+            <span>💙</span> <span>+15 Boys Taps</span>
+          </button>
+          <button onclick="triggerTapBurst('girls', 15)" class="sim-btn py-2 px-3 rounded-xl bg-gradient-to-r from-rose-600/35 to-pink-500/35 hover:brightness-110 border border-[#ff2a85]/50 text-xs font-black text-pink-200 flex items-center justify-center gap-1.5">
+            <span>💖</span> <span>+15 Girls Taps</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. TikTok Gifts Deck (Target Champion Selector + Power Surge Gifts) -->
+      <div class="bg-white/[0.03] rounded-2xl p-3 border border-white/10 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">3. TikTok Live Gifts</span>
+          
+          <!-- Target Team Toggle Pill -->
+          <div class="flex items-center bg-slate-950 p-0.5 rounded-xl border border-white/15 text-[11px] font-black">
+            <button id="target-boys-btn" onclick="setGiftTarget('boys')" class="px-2.5 py-1 rounded-lg bg-[#00f0ff] text-slate-950 transition-all">
+              👦 BOY CHAMP
+            </button>
+            <button id="target-girls-btn" onclick="setGiftTarget('girls')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition-all">
+              👧 GIRL CHAMP
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Gift Power Tiers -->
+        <div class="grid grid-cols-2 gap-2">
+          <!-- Rose (1 coin) -->
+          <button onclick="triggerGift('rose')" class="sim-btn p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 flex items-center gap-2.5 text-left">
+            <span class="text-2xl">🌹</span>
+            <div>
+              <div class="text-xs font-extrabold text-white">Rose <span class="text-[10px] text-amber-300">(1)</span></div>
+              <div class="text-[10px] text-slate-300">+35 Energy Orb Surge</div>
+            </div>
+          </button>
+
+          <!-- Finger Heart (5 coins) -->
+          <button onclick="triggerGift('gg')" class="sim-btn p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 flex items-center gap-2.5 text-left">
+            <span class="text-2xl">🫶</span>
+            <div>
+              <div class="text-xs font-extrabold text-white">Finger Heart <span class="text-[10px] text-amber-300">(5)</span></div>
+              <div class="text-[10px] text-cyan-300">+90 Super Aura Boost</div>
+            </div>
+          </button>
+
+          <!-- Doughnut (30 coins) -->
+          <button onclick="triggerGift('doughnut')" class="sim-btn p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-amber-400/35 flex items-center gap-2.5 text-left">
+            <span class="text-2xl">🍩</span>
+            <div>
+              <div class="text-xs font-extrabold text-amber-200">Doughnut <span class="text-[10px] text-amber-400">(30)</span></div>
+              <div class="text-[10px] text-slate-300">+260 Power Slam!</div>
+            </div>
+          </button>
+
+          <!-- Galaxy (1,000+ coins) -->
+          <button onclick="triggerGift('galaxy')" class="sim-btn p-2.5 rounded-xl bg-gradient-to-r from-purple-600/35 via-pink-600/35 to-amber-500/35 hover:brightness-110 border border-amber-300/60 flex items-center gap-2.5 text-left shadow-lg shadow-purple-500/15">
+            <span class="text-2xl">🌌</span>
+            <div>
+              <div class="text-xs font-black text-amber-200">Galaxy <span class="text-[10px] text-white">(1000)</span></div>
+              <div class="text-[10px] text-white font-bold">+1,500 HOLO-MECH SLAM!</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Quick Side-by-Side Ultimate Clash Buttons -->
+        <div class="grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
+          <button onclick="triggerGift('galaxy', 'boys', 'CyanKing_99')" class="sim-btn py-1.5 px-2.5 rounded-xl bg-[#00f0ff]/15 hover:bg-[#00f0ff]/25 border border-[#00f0ff]/40 text-[11px] font-black text-[#00f0ff]">
+            ⚡ Boys Galaxy Surge
+          </button>
+          <button onclick="triggerGift('galaxy', 'girls', 'PinkQueen_77')" class="sim-btn py-1.5 px-2.5 rounded-xl bg-[#ff2a85]/15 hover:bg-[#ff2a85]/25 border border-[#ff2a85]/40 text-[11px] font-black text-[#ff2a85]">
+            ⚡ Girls Galaxy Surge
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GAME ENGINE: TWO OPPOSING CHAMPIONS, ENERGY ORBS & LIVE BRIDGE
+  ========================================================= -->
+  <script>
+    /**
+     * WEB AUDIO API ARCADE SOUND SYNTHESIZER
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playEnergyCharge(isBoys = true) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        const baseFreq = isBoys ? 340 : 420;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.09);
+
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      playPowerSlam(tier = 1) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        const scales = {
+          1: [523.25, 659.25],
+          2: [587.33, 739.99, 880],
+          3: [523.25, 659.25, 783.99, 1046.5],
+          4: [440, 554.37, 659.25, 880, 1108.73, 1318.5]
+        };
+        const notes = scales[tier] || scales[1];
+
+        notes.forEach((freq, i) => {
+          const now = this.ctx.currentTime + i * 0.05;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = tier >= 3 ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(tier >= 3 ? 0.095 : 0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        });
+      }
+
+      playMechRoar() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        [98, 130.81].forEach((freq) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.linearRampToValueAtTime(freq * 1.18, now + 0.45);
+
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.55);
+        });
+      }
+
+      playVictoryFanfare() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        melody.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.085;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        });
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    /**
+     * SIMULATED TIKTOK USERNAMES BY TEAM
+     */
+    const BOYS_BOT_NAMES = [
+      'alex_king', 'kai_gamer', 'draco_99', 'zack_attack', 'leo_boss',
+      'cyber_wolf', 'jayden_tv', 'omar_plays', 'max_power', 'tyler_rush',
+      'noah_xd', 'liam_pro', 'ethan_fire', 'lucas_ace', 'mason_07'
+    ];
+
+    const GIRLS_BOT_NAMES = [
+      'luna.star', 'mia.xoxo', 'nova_queen', 'aria.live', 'stella_glow',
+      'kira_chan', 'chloe.spark', 'sara_moon', 'nina_babe', 'bella_rose',
+      'zoe.vibes', 'maya_angel', 'lily_pink', 'emma_crown', 'ivy_queen'
+    ];
+
+    /**
+     * GAME STATE
+     */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      width: 390,
+      height: 693,
+      round: 1,
+      roundTimer: 90,
+      boysWins: 0,
+      girlsWins: 0,
+      // Wall position: 0.0 = Top (Girls Win!), 0.5 = Center, 1.0 = Bottom (Boys Win!)
+      wallNorm: 0.5,
+      wallVelocity: 0,
+      topGoalNorm: 0.17,
+      bottomGoalNorm: 0.83,
+      roundOver: false,
+      koWinner: null, // 'boys' | 'girls'
+      koProgress: 0,
+      countdownTimer: 0,
+      autoBot: true,
+      botIntervalMs: 650,
+      chromaMode: false,
+      giftTargetTeam: 'boys',
+      shakeTime: 0,
+      shakeIntensity: 0,
+      slowMoTimer: 0,
+      // Two Giant Opposing Main Champions
+      champions: {
+        boys: {
+          power: 100,
+          surgeScale: 0,
+          flashTimer: 0,
+          auraTimer: 0,
+          mechTimer: 0,
+          strainPhase: 0,
+          sweatTimer: 0
+        },
+        girls: {
+          power: 100,
+          surgeScale: 0,
+          flashTimer: 0,
+          auraTimer: 0,
+          mechTimer: 0,
+          strainPhase: 0,
+          sweatTimer: 0
+        }
+      },
+      // Floating Holographic Supporter Drones behind each Champion
+      supporters: new Map(), // username -> { username, team, score, x, y, anchorX, anchorY, bobPhase, beamTimer, lastActive }
+      // Energy Orbs & Lightning Bolts flying from Supporters into their Champion
+      energyOrbs: [],
+      skidMarks: [],
+      shockwaves: [],
+      particles: [],
+      floatingTexts: [],
+      confetti: [],
+      // Persistent viewer allegiance memory across the live stream session
+      viewerTeams: new Map(),
+      // Gift streak deduplication
+      processedGiftStreaks: new Map()
+    };
+
+    /**
+     * REAL TIKTOK LIVE CONNECTION ENGINE (WEBSOCKET + POSTMESSAGE + GLOBAL API)
+     */
+    const liveBridge = {
+      ws: null,
+      status: 'disconnected',
+      method: 'tikfinity',
+      reconnectTimer: null,
+      manualDisconnect: false,
+      eventsReceived: 0
+    };
+
+    function toggleBridgeDrawer() {
+      const drawer = document.getElementById('bridge-settings-drawer');
+      const btn = document.getElementById('btn-toggle-bridge-drawer');
+      const isHidden = drawer.classList.toggle('hidden');
+      btn.textContent = isHidden ? 'Show Settings ▼' : 'Hide Settings ▲';
+    }
+
+    function selectBridgeMethod(method) {
+      liveBridge.method = method;
+      const tabs = ['tikfinity', 'relay', 'api'];
+      tabs.forEach((t) => {
+        const el = document.getElementById(`tab-method-${t}`);
+        if (t === method) {
+          el.className = 'py-1.5 px-2 rounded-lg bg-[#00f0ff] text-slate-950 transition-all';
+        } else {
+          el.className = 'py-1.5 px-2 rounded-lg text-slate-400 hover:text-white transition-all';
+        }
+      });
+
+      const wsFields = document.getElementById('bridge-ws-fields');
+      const apiFields = document.getElementById('bridge-api-fields');
+      const urlInput = document.getElementById('ws-url-input');
+
+      if (method === 'api') {
+        wsFields.classList.add('hidden');
+        apiFields.classList.remove('hidden');
+        apiFields.classList.add('flex');
+      } else {
+        wsFields.classList.remove('hidden');
+        apiFields.classList.add('hidden');
+        apiFields.classList.remove('flex');
+        if (method === 'tikfinity' && urlInput.value.includes('8081')) {
+          urlInput.value = 'ws://localhost:21213/';
+        } else if (method === 'relay' && urlInput.value.includes('21213')) {
+          urlInput.value = 'ws://localhost:8081/';
+        }
+      }
+    }
+
+    function updateBridgeStatusUI(status, detailText = null) {
+      liveBridge.status = status;
+      const badge = document.getElementById('live-ws-badge');
+      const btn = document.getElementById('btn-ws-connect');
+      const msgEl = document.getElementById('bridge-status-msg');
+
+      if (status === 'connected') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span><span>LIVE CONNECTED</span>`;
+        btn.textContent = '⏹ Disconnect Live';
+        btn.className = 'sim-btn flex-1 py-2 px-3 rounded-xl font-black text-xs uppercase tracking-wider bg-rose-500/25 hover:bg-rose-500/35 text-rose-200 border border-rose-500/40';
+      } else if (status === 'connecting') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span><span>CONNECTING...</span>`;
+        btn.textContent = '✕ Cancel Connection';
+        btn.className = 'sim-btn flex-1 py-2 px-3 rounded-xl font-black text-xs uppercase tracking-wider bg-amber-500/25 text-amber-200 border border-amber-400/40';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/35';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span><span>DISCONNECTED</span>`;
+        btn.textContent = '⚡ Connect to TikTok Live';
+        btn.className = 'sim-btn flex-1 py-2 px-3 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-[#00f0ff] to-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20';
+      }
+
+      if (detailText) {
+        msgEl.innerHTML = detailText;
+      }
+    }
+
+    function toggleTikTokConnection() {
+      if (liveBridge.status === 'connected' || liveBridge.status === 'connecting') {
+        liveBridge.manualDisconnect = true;
+        if (liveBridge.reconnectTimer) {
+          clearTimeout(liveBridge.reconnectTimer);
+          liveBridge.reconnectTimer = null;
+        }
+        if (liveBridge.ws) {
+          liveBridge.ws.close();
+          liveBridge.ws = null;
+        }
+        updateBridgeStatusUI('disconnected', 'Disconnected from TikTok Live bridge.');
+      } else {
+        liveBridge.manualDisconnect = false;
+        connectTikTokWebSocket();
+      }
+    }
+
+    function connectTikTokWebSocket() {
+      if (liveBridge.reconnectTimer) {
+        clearTimeout(liveBridge.reconnectTimer);
+        liveBridge.reconnectTimer = null;
+      }
+
+      let rawUrl = (document.getElementById('ws-url-input').value || 'ws://localhost:21213/').trim();
+      const handle = (document.getElementById('tiktok-handle-input').value || '').trim().replace(/^@/, '');
+
+      if (handle) {
+        const sep = rawUrl.includes('?') ? '&' : '?';
+        rawUrl = `${rawUrl}${sep}uniqueId=${encodeURIComponent(handle)}`;
+      }
+
+      updateBridgeStatusUI('connecting', `Connecting to <span class="font-mono text-cyan-300">${escapeHTML(rawUrl)}</span>...`);
+
+      try {
+        const ws = new WebSocket(rawUrl);
+        liveBridge.ws = ws;
+
+        ws.onopen = () => {
+          updateBridgeStatusUI(
+            'connected',
+            `Connected to <span class="font-mono text-emerald-300">${escapeHTML(rawUrl)}</span>! Listening for live chat, gifts, likes & follows.`
+          );
+          addChatBubble('SYSTEM', '🔗 Connected to Real TikTok Live Stream!', null, true);
+
+          if (document.getElementById('chk-pause-bots-live').checked && state.autoBot) {
+            toggleAutoBot();
+          }
+        };
+
+        ws.onmessage = (event) => {
+          try {
+            const packet = JSON.parse(event.data);
+            routeIncomingTikTokPacket(packet);
+          } catch (err) {
+            // Ignore non-JSON keepalive frames
+          }
+        };
+
+        ws.onerror = () => {
+          updateBridgeStatusUI(
+            'disconnected',
+            `Connection error on <span class="font-mono text-rose-300">${escapeHTML(rawUrl)}</span>. Make sure TikFinity/IndoFinity or your Node relay is running.`
+          );
+        };
+
+        ws.onclose = () => {
+          liveBridge.ws = null;
+          if (!liveBridge.manualDisconnect) {
+            const shouldReconnect = document.getElementById('chk-auto-reconnect').checked;
+            if (shouldReconnect) {
+              updateBridgeStatusUI('connecting', 'Connection lost. Auto-reconnecting in 3s...');
+              liveBridge.reconnectTimer = setTimeout(connectTikTokWebSocket, 3000);
+            } else {
+              updateBridgeStatusUI('disconnected', 'WebSocket connection closed.');
+            }
+          }
+        };
+      } catch (err) {
+        updateBridgeStatusUI('disconnected', `Invalid WebSocket URL: ${escapeHTML(err.message)}`);
+      }
+    }
+
+    /**
+     * UNIFIED TIKTOK EVENT NORMALIZER & ROUTER
+     */
+    function routeIncomingTikTokPacket(packet) {
+      if (!packet) return;
+
+      const eventType = (packet.event || packet.type || '').toLowerCase();
+      const data = packet.data && typeof packet.data === 'object' ? packet.data : packet;
+
+      if (!eventType) return;
+      liveBridge.eventsReceived += 1;
+
+      const user = (data.uniqueId || data.nickname || data.username || 'TikTokUser').trim().slice(0, 15);
+
+      if (eventType === 'chat' || eventType === 'comment') {
+        const comment = String(data.comment || data.message || data.text || '').trim();
+        if (comment) {
+          handleViewerChat(user, comment);
+        }
+      } else if (eventType === 'gift') {
+        const giftName = String(data.giftName || data.name || 'Gift');
+        const diamonds = Number(data.diamondCount || data.diamonds || data.coins || 1);
+        const repeatCount = Math.max(1, Number(data.repeatCount || data.count || 1));
+        const isStreakable = data.giftType === 1;
+        const repeatEnd = data.repeatEnd === true;
+
+        const streakKey = `${user}_${data.giftId || giftName}`;
+        const prevCount = state.processedGiftStreaks.get(streakKey) || 0;
+
+        let deltaCount = repeatCount;
+        if (isStreakable) {
+          if (repeatCount > prevCount) {
+            deltaCount = repeatCount - prevCount;
+            state.processedGiftStreaks.set(streakKey, repeatCount);
+          } else if (repeatEnd) {
+            state.processedGiftStreaks.delete(streakKey);
+            return;
+          }
+          if (repeatEnd) {
+            state.processedGiftStreaks.delete(streakKey);
+          }
+        }
+
+        handleRealTikTokGift(user, giftName, diamonds, deltaCount);
+      } else if (eventType === 'like') {
+        const likeCount = Math.max(1, Math.min(50, Number(data.likeCount || data.count || 1)));
+        const team = resolveViewerTeam(user, null);
+        triggerTapBurst(team, likeCount, user);
+      } else if (eventType === 'follow') {
+        const team = resolveViewerTeam(user, null);
+        const drone = getOrCreateSupporter(user, team);
+        drone.score += 55;
+        state.champions[team].auraTimer = Math.max(state.champions[team].auraTimer, 6.0);
+        launchEnergyOrb(drone, team, 55, 'medium', `➕ FOLLOW +55!`);
+        showGiftBanner(
+          user,
+          `➕ NEW FOLLOWER → ${team.toUpperCase()}`,
+          '+55 Power Orb & Champion Aura!',
+          team === 'boys' ? 'from-cyan-600/95 to-blue-600/95' : 'from-pink-600/95 to-rose-600/95'
+        );
+        addChatBubble(user, `followed the host! (+55 ${team.toUpperCase()})`, team, true);
+        sfx.playPowerSlam(2);
+        updateHUD();
+      } else if (eventType === 'share') {
+        const team = resolveViewerTeam(user, null);
+        const drone = getOrCreateSupporter(user, team);
+        drone.score += 45;
+        launchEnergyOrb(drone, team, 45, 'medium', `🔁 SHARE +45!`);
+        addChatBubble(user, `shared the LIVE! (+45 ${team.toUpperCase()})`, team, true);
+        sfx.playPowerSlam(1);
+        updateHUD();
+      }
+    }
+
+    function resolveViewerTeam(username, giftName = null) {
+      const mode = document.getElementById('gift-routing-mode')?.value || 'smart';
+      const savedTeam = state.viewerTeams.get(username);
+
+      let themeTeam = null;
+      if (giftName) {
+        const g = giftName.toLowerCase();
+        if (
+          g.includes('gg') || g.includes('controller') || g.includes('game') ||
+          g.includes('weight') || g.includes('dumbbell') || g.includes('football') ||
+          g.includes('soccer') || g.includes('cap') || g.includes('lion') || g.includes('dragon')
+        ) {
+          themeTeam = 'boys';
+        } else if (
+          g.includes('rose') || g.includes('heart') || g.includes('ice cream') ||
+          g.includes('icecream') || g.includes('perfume') || g.includes('crown') ||
+          g.includes('kiss') || g.includes('butterfly') || g.includes('unicorn')
+        ) {
+          themeTeam = 'girls';
+        }
+      }
+
+      if (mode === 'theme_only' && themeTeam) return themeTeam;
+
+      if (mode === 'smart') {
+        if (savedTeam) return savedTeam;
+        if (themeTeam) {
+          state.viewerTeams.set(username, themeTeam);
+          return themeTeam;
+        }
+      }
+
+      return state.wallNorm >= 0.5 ? 'girls' : 'boys';
+    }
+
+    function handleRealTikTokGift(sender, giftName, diamondCount, count = 1) {
+      const cleanSender = (sender || 'VIP_Gifter').trim().slice(0, 15);
+      const team = resolveViewerTeam(cleanSender, giftName);
+      const totalDiamonds = Math.max(1, diamondCount * count);
+      const teamBadge = team === 'boys' ? 'BOY CHAMP' : 'GIRL CHAMP';
+      const gradient =
+        team === 'boys'
+          ? 'from-blue-600/95 via-cyan-600/95 to-sky-500/95'
+          : 'from-rose-600/95 via-pink-600/95 to-fuchsia-600/95';
+
+      let tier = 'normal';
+      let forcePoints = totalDiamonds * 22;
+      let chimeTier = 1;
+
+      if (totalDiamonds >= 100) {
+        tier = 'mech';
+        forcePoints = Math.max(1500, totalDiamonds * 7);
+        chimeTier = 4;
+      } else if (totalDiamonds >= 10) {
+        tier = 'heavy';
+        forcePoints = Math.max(260, totalDiamonds * 12);
+        chimeTier = 3;
+      } else if (totalDiamonds >= 5) {
+        chimeTier = 2;
+      }
+
+      const drone = getOrCreateSupporter(cleanSender, team);
+      drone.score += forcePoints;
+
+      const champ = state.champions[team];
+      champ.auraTimer = Math.max(champ.auraTimer, tier === 'mech' ? 14.0 : tier === 'heavy' ? 7.0 : 3.5);
+      if (tier === 'mech') {
+        champ.mechTimer = 14.0;
+      }
+
+      const countLabel = count > 1 ? ` x${count}` : '';
+      launchEnergyOrb(
+        drone,
+        team,
+        forcePoints,
+        tier,
+        `🎁 ${giftName}${countLabel} +${forcePoints.toLocaleString()}!`
+      );
+
+      showGiftBanner(
+        cleanSender,
+        `🎁 ${giftName}${countLabel} (${totalDiamonds}💎) → ${teamBadge}`,
+        tier === 'mech'
+          ? `HOLO-MECH SUMMON +${forcePoints.toLocaleString()} SLAM!`
+          : tier === 'heavy'
+          ? `SUPER AURA POWER SLAM +${forcePoints.toLocaleString()}!`
+          : `+${forcePoints.toLocaleString()} Energy Surge!`,
+        gradient
+      );
+
+      addChatBubble(cleanSender, `sent ${giftName}${countLabel} (${totalDiamonds}💎) for ${teamBadge}!`, team, true);
+      sfx.playPowerSlam(chimeTier);
+      updateHUD();
+    }
+
+    function copyNodeRelayScript() {
+      const scriptText = `// Save as relay.js | Run: npm install tiktok-live-connector ws && node relay.js your_tiktok_username
+const { WebcastPushConnection } = require('tiktok-live-connector');
+const { WebSocketServer } = require('ws');
+
+const username = process.argv[2] || 'your_tiktok_username';
+const wss = new WebSocketServer({ port: 8081 });
+const tiktok = new WebcastPushConnection(username);
+
+function broadcast(event, data) {
+  const msg = JSON.stringify({ event, data });
+  wss.clients.forEach(c => c.readyState === 1 && c.send(msg));
+}
+
+['chat', 'gift', 'like', 'follow', 'share'].forEach(ev => {
+  tiktok.on(ev, data => broadcast(ev, data));
+});
+
+tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://localhost:8081'));`;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = scriptText;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      const btn = document.getElementById('btn-copy-relay');
+      const orig = btn.textContent;
+      btn.textContent = '✅ Copied!';
+      updateBridgeStatusUI(
+        liveBridge.status,
+        'Copied Node.js relay script! Run <code class="text-amber-300">npm i tiktok-live-connector ws && node relay.js @user</code> and connect to <code class="text-cyan-300">ws://localhost:8081/</code>.'
+      );
+      setTimeout(() => {
+        btn.textContent = orig;
+      }, 2500);
+    }
+
+    window.tiktokEvent = function (type, payload) {
+      routeIncomingTikTokPacket({ event: type, data: payload });
+    };
+
+    window.addEventListener('message', (e) => {
+      if (e.data && (e.data.event || e.data.type)) {
+        routeIncomingTikTokPacket(e.data);
+      }
+    });
+
+    /**
+     * HIGH-DPI RESPONSIVE CANVAS SIZING
+     */
+    function resizeCanvas() {
+      const stage = document.getElementById('stream-stage');
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      state.width = rect.width;
+      state.height = rect.height;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    /**
+     * FLOATING HOLOGRAPHIC SUPPORTER DRONE MANAGEMENT
+     */
+    function getOrCreateSupporter(username, team) {
+      const clean = (username || 'Viewer').trim().slice(0, 15);
+      let drone = state.supporters.get(clean);
+
+      if (drone) {
+        if (drone.team !== team) {
+          drone.team = team;
+          assignSupporterAnchor(drone);
+        }
+        drone.lastActive = performance.now();
+        return drone;
+      }
+
+      // Keep up to 24 visible floating supporter avatars around the Champions for clean framing
+      if (state.supporters.size >= 24) {
+        let oldestKey = null;
+        let oldestTime = Infinity;
+        for (const [k, v] of state.supporters.entries()) {
+          if (v.lastActive < oldestTime) {
+            oldestTime = v.lastActive;
+            oldestKey = k;
+          }
+        }
+        if (oldestKey) state.supporters.delete(oldestKey);
+      }
+
+      drone = {
+        username: clean,
+        team,
+        score: 0,
+        anchorX: 0.5,
+        anchorY: 0.2,
+        x: state.width * 0.5,
+        y: team === 'boys' ? state.height * 0.15 : state.height * 0.85,
+        bobPhase: Math.random() * Math.PI * 2,
+        beamTimer: 0,
+        lastActive: performance.now()
+      };
+
+      assignSupporterAnchor(drone);
+      state.supporters.set(clean, drone);
+      spawnParticles(drone.x, drone.y, team === 'boys' ? '#00f0ff' : '#ff2a85', 8);
+      return drone;
+    }
+
+    function assignSupporterAnchor(drone) {
+      // Position supporter drones in two semi-circle flanking arcs behind their Champion
+      const isLeft = Math.random() < 0.5;
+      const sideX = isLeft ? 0.14 + Math.random() * 0.22 : 0.64 + Math.random() * 0.22;
+      drone.anchorX = sideX;
+      drone.anchorY = drone.team === 'boys'
+        ? 0.22 + Math.random() * 0.14
+        : 0.64 + Math.random() * 0.14;
+    }
+
+    /**
+     * ENERGY ORB & POWER TRANSFER SYSTEM
+     * Viewers shoot glowing energy orbs into their Champion -> Champion surges & slams the wall!
+     */
+    function launchEnergyOrb(drone, team, powerAmount, tier = 'normal', labelText = null) {
+      drone.beamTimer = 0.35;
+      const wallY = state.wallNorm * state.height;
+      const champX = state.width * 0.5;
+      const champY = team === 'boys' ? wallY - 65 : wallY + 65;
+
+      state.energyOrbs.push({
+        x: drone.x,
+        y: drone.y,
+        targetX: champX,
+        targetY: champY,
+        team,
+        powerAmount,
+        tier,
+        labelText,
+        speed: tier === 'mech' ? 520 : tier === 'heavy' ? 600 : 680,
+        radius: tier === 'mech' ? 14 : tier === 'heavy' ? 10 : 6
+      });
+
+      sfx.playEnergyCharge(team === 'boys');
+    }
+
+    function deliverChampionPowerSurge(team, powerAmount, tier, labelText) {
+      if (state.roundOver) return;
+
+      const champ = state.champions[team];
+      champ.power += powerAmount;
+      champ.surgeScale = tier === 'mech' ? 0.32 : tier === 'heavy' ? 0.22 : 0.12;
+      champ.flashTimer = 0.25;
+
+      const wallY = state.wallNorm * state.height;
+      const champX = state.width * 0.5;
+
+      // Boys push DOWN (+1), Girls push UP (-1)
+      const dir = team === 'boys' ? 1 : -1;
+      const impulse = (powerAmount / 9200) * dir;
+      state.wallVelocity += impulse;
+      state.wallNorm = Math.max(
+        state.topGoalNorm,
+        Math.min(state.bottomGoalNorm, state.wallNorm + impulse * 0.16)
+      );
+
+      // Dramatic effects for Heavy / Holo-Mech slams
+      if (tier === 'mech') {
+        state.slowMoTimer = 0.42;
+        triggerScreenShake(16, 0.55);
+        state.shockwaves.push({
+          x: champX,
+          y: wallY,
+          radius: 18,
+          maxRadius: 340,
+          color: team === 'boys' ? '#00f0ff' : '#ff2a85',
+          alpha: 1
+        });
+        spawnParticles(champX, wallY, team === 'boys' ? '#00f0ff' : '#ff2a85', 45);
+        spawnParticles(champX, wallY, '#facc15', 30);
+        sfx.playMechRoar();
+      } else if (tier === 'heavy') {
+        triggerScreenShake(8, 0.24);
+        state.shockwaves.push({
+          x: champX,
+          y: wallY,
+          radius: 12,
+          maxRadius: 210,
+          color: '#facc15',
+          alpha: 0.9
+        });
+        spawnParticles(champX, wallY, '#facc15', 22);
+      } else {
+        spawnParticles(
+          champX + (Math.random() - 0.5) * 50,
+          wallY,
+          team === 'boys' ? '#00f0ff' : '#ff2a85',
+          8
+        );
+      }
+
+      if (labelText) {
+        state.floatingTexts.push({
+          x: champX + (Math.random() - 0.5) * 40,
+          y: wallY + (team === 'boys' ? -24 : 32),
+          text: labelText,
+          color: tier === 'mech' || tier === 'heavy' ? '#facc15' : (team === 'boys' ? '#00f0ff' : '#ff2a85'),
+          scale: tier === 'mech' ? 1.38 : tier === 'heavy' ? 1.2 : 1.0,
+          alpha: 1,
+          vy: team === 'boys' ? -36 : 36
+        });
+      }
+
+      updateHUD();
+    }
+
+    /**
+     * TIKTOK LIVE INTERACTION HANDLERS
+     */
+    function handleViewerChat(username, rawMessage) {
+      const cleanUser = (username || 'Viewer').trim().slice(0, 15);
+      const msg = rawMessage.trim();
+      const lower = msg.toLowerCase();
+
+      let team = null;
+      if (
+        lower === '1' || lower === 'b' || lower === 'team1' ||
+        lower.includes('boy') || lower.includes('💙') || lower.includes('🔵')
+      ) {
+        team = 'boys';
+      } else if (
+        lower === '2' || lower === 'g' || lower === 'team2' ||
+        lower.includes('girl') || lower.includes('💖') || lower.includes('💗') || lower.includes('❤️')
+      ) {
+        team = 'girls';
+      } else {
+        const remembered = state.viewerTeams.get(cleanUser);
+        if (remembered) {
+          team = remembered;
+        } else {
+          const existing = state.supporters.get(cleanUser);
+          if (existing) team = existing.team;
+        }
+      }
+
+      addChatBubble(cleanUser, msg, team);
+
+      if (!team) return;
+
+      state.viewerTeams.set(cleanUser, team);
+      const drone = getOrCreateSupporter(cleanUser, team);
+      const pushValue = 16;
+      drone.score += pushValue;
+
+      launchEnergyOrb(drone, team, pushValue, 'normal', `+${pushValue}`);
+      updateHUD();
+    }
+
+    function triggerTapBurst(team, count = 15, customUser = null) {
+      const user = (customUser || document.getElementById('custom-username').value || 'Tapper').trim().slice(0, 15);
+      const drone = getOrCreateSupporter(user, team);
+
+      const totalForce = count * 2;
+      drone.score += totalForce;
+
+      launchEnergyOrb(drone, team, totalForce, count >= 15 ? 'medium' : 'normal', `❤️ +${totalForce}`);
+      updateHUD();
+    }
+
+    function triggerGift(giftType, explicitTeam = null, explicitSender = null) {
+      const team = explicitTeam || state.giftTargetTeam;
+      const sender = (explicitSender || document.getElementById('custom-username').value || 'VIP_Gifter').trim().slice(0, 15);
+      const teamBadge = team === 'boys' ? 'BOY CHAMP' : 'GIRL CHAMP';
+      const gradient =
+        team === 'boys'
+          ? 'from-blue-600/95 via-cyan-600/95 to-sky-500/95'
+          : 'from-rose-600/95 via-pink-600/95 to-fuchsia-600/95';
+
+      const drone = getOrCreateSupporter(sender, team);
+      const champ = state.champions[team];
+
+      if (giftType === 'rose') {
+        drone.score += 35;
+        champ.auraTimer = Math.max(champ.auraTimer, 3.0);
+        launchEnergyOrb(drone, team, 35, 'normal', '🌹 +35 SURGE!');
+        showGiftBanner(sender, `🌹 Rose → ${teamBadge}`, '+35 Energy Orb Surge!', gradient);
+        addChatBubble(sender, `sent 🌹 Rose for ${teamBadge}!`, team, true);
+        sfx.playPowerSlam(1);
+      } else if (giftType === 'gg') {
+        drone.score += 90;
+        champ.auraTimer = Math.max(champ.auraTimer, 6.5);
+        launchEnergyOrb(drone, team, 90, 'medium', '🫶 AURA BOOST +90!');
+        showGiftBanner(sender, `🫶 Finger Heart → ${teamBadge}`, '+90 Super Aura Boost!', gradient);
+        addChatBubble(sender, `sent 🫶 Finger Heart! Champion Aura Activated!`, team, true);
+        sfx.playPowerSlam(2);
+      } else if (giftType === 'doughnut') {
+        drone.score += 260;
+        champ.auraTimer = Math.max(champ.auraTimer, 9.0);
+        launchEnergyOrb(drone, team, 260, 'heavy', '🍩 POWER SLAM +260!');
+        showGiftBanner(sender, `🍩 Doughnut → ${teamBadge}`, '+260 Heavy Power Slam!', gradient);
+        addChatBubble(sender, `sent 🍩 Doughnut! Heavy Power Slam!`, team, true);
+        sfx.playPowerSlam(3);
+      } else if (giftType === 'galaxy') {
+        drone.score += 1500;
+        champ.auraTimer = 15.0;
+        champ.mechTimer = 15.0;
+        launchEnergyOrb(drone, team, 1500, 'mech', '🌌 HOLO-MECH +1,500!!');
+        showGiftBanner(sender, `🌌 GALAXY → ${teamBadge}`, 'HOLO-MECH SUMMON +1,500 SLAM!', gradient);
+        addChatBubble(sender, `🌌 DROPPED A GALAXY FOR ${teamBadge}!!`, team, true);
+        sfx.playPowerSlam(4);
+      }
+
+      updateHUD();
+    }
+
+    /**
+     * ROUND VICTORY, K.O. LAUNCH & RESET SEQUENCE
+     */
+    function checkWinCondition() {
+      if (state.roundOver) return;
+
+      if (state.wallNorm >= state.bottomGoalNorm) {
+        triggerRoundVictory('boys');
+      } else if (state.wallNorm <= state.topGoalNorm) {
+        triggerRoundVictory('girls');
+      }
+    }
+
+    function triggerRoundVictory(winningTeam) {
+      state.roundOver = true;
+      state.koWinner = winningTeam;
+      state.koProgress = 0;
+      state.countdownTimer = 4.2;
+
+      if (winningTeam === 'boys') {
+        state.boysWins += 1;
+      } else {
+        state.girlsWins += 1;
+      }
+
+      sfx.playVictoryFanfare();
+      triggerScreenShake(20, 0.7);
+
+      const colors = winningTeam === 'boys'
+        ? ['#00f0ff', '#38bdf8', '#facc15', '#ffffff']
+        : ['#ff2a85', '#f472b6', '#facc15', '#ffffff'];
+
+      for (let i = 0; i < 90; i++) {
+        state.confetti.push({
+          x: Math.random() * state.width,
+          y: -20 - Math.random() * 140,
+          vx: (Math.random() - 0.5) * 150,
+          vy: Math.random() * 190 + 115,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 8
+        });
+      }
+
+      // Find Round MVP from winning team
+      let roundMvp = null;
+      for (const s of state.supporters.values()) {
+        if (s.team === winningTeam && (!roundMvp || s.score > roundMvp.score)) {
+          roundMvp = s;
+        }
+      }
+
+      const overlay = document.getElementById('victory-overlay');
+      const card = document.getElementById('victory-card');
+      const titleEl = document.getElementById('victory-title');
+      document.getElementById('victory-subtitle').textContent = `ROUND ${state.round} K.O.!`;
+      titleEl.textContent = winningTeam === 'boys' ? 'BOY CHAMP WINS!' : 'GIRL CHAMP WINS!';
+      titleEl.className = `font-arcade text-xl font-black ${
+        winningTeam === 'boys' ? 'text-[#00f0ff]' : 'text-[#ff2a85]'
+      }`;
+      card.style.borderColor = winningTeam === 'boys' ? '#00f0ff' : '#ff2a85';
+      document.getElementById('victory-mvp').textContent = roundMvp
+        ? `@${roundMvp.username} (${roundMvp.score.toLocaleString()} pts)`
+        : winningTeam === 'boys' ? 'Team Boys Squad' : 'Team Girls Squad';
+
+      overlay.classList.remove('opacity-0', 'scale-95');
+      overlay.classList.add('opacity-100', 'scale-100');
+
+      addChatBubble(
+        'SYSTEM',
+        `💥🏆 ${winningTeam === 'boys' ? 'BOY CHAMPION' : 'GIRL CHAMPION'} K.O. VICTORY!`,
+        winningTeam,
+        true
+      );
+      updateHUD();
+    }
+
+    function startNextRound() {
+      state.round += 1;
+      state.roundTimer = 90;
+      state.roundOver = false;
+      state.koWinner = null;
+      state.koProgress = 0;
+      state.wallNorm = 0.5;
+      state.wallVelocity = 0;
+      state.confetti = [];
+      state.energyOrbs = [];
+
+      state.champions.boys.power = 100;
+      state.champions.boys.mechTimer = 0;
+      state.champions.boys.auraTimer = 0;
+      state.champions.girls.power = 100;
+      state.champions.girls.mechTimer = 0;
+      state.champions.girls.auraTimer = 0;
+
+      const overlay = document.getElementById('victory-overlay');
+      overlay.classList.remove('opacity-100', 'scale-100');
+      overlay.classList.add('opacity-0', 'scale-95');
+
+      updateHUD();
+    }
+
+    /**
+     * HUD & UI UPDATES
+     */
+    function updateHUD() {
+      document.getElementById('hud-round-label').textContent = `R${state.round}`;
+      document.getElementById('score-boys-wins').textContent = state.boysWins;
+      document.getElementById('score-girls-wins').textContent = state.girlsWins;
+      document.getElementById('hud-total-players').textContent = `${state.supporters.size} Fans`;
+
+      let boysCount = 0;
+      let girlsCount = 0;
+      for (const s of state.supporters.values()) {
+        if (s.team === 'boys') boysCount++;
+        else girlsCount++;
+      }
+
+      document.getElementById('boys-count').textContent = boysCount;
+      document.getElementById('girls-count').textContent = girlsCount;
+      document.getElementById('boys-force-text').textContent = `${Math.round(state.champions.boys.power).toLocaleString()} N`;
+      document.getElementById('girls-force-text').textContent = `${Math.round(state.champions.girls.power).toLocaleString()} N`;
+
+      // Top 3 MVP Leaderboard
+      const sorted = Array.from(state.supporters.values()).sort((a, b) => b.score - a.score);
+      for (let i = 0; i < 3; i++) {
+        const nameEl = document.getElementById(`mvp-${i + 1}-name`);
+        const scoreEl = document.getElementById(`mvp-${i + 1}-score`);
+        const dotEl = document.getElementById(`mvp-${i + 1}-dot`);
+
+        if (sorted[i] && sorted[i].score > 0) {
+          nameEl.textContent = sorted[i].username;
+          scoreEl.textContent = sorted[i].score.toLocaleString();
+          dotEl.className = `w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+            sorted[i].team === 'boys' ? 'bg-[#00f0ff]' : 'bg-[#ff2a85]'
+          }`;
+        } else {
+          nameEl.textContent = '---';
+          scoreEl.textContent = '0';
+          dotEl.className = 'w-1.5 h-1.5 rounded-full bg-slate-500 flex-shrink-0';
+        }
+      }
+    }
+
+    function showGiftBanner(username, title, subtitle, gradientClass) {
+      const container = document.getElementById('gift-alert-container');
+      const pill = document.createElement('div');
+      pill.className = `gift-banner-anim flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r ${gradientClass} border border-white/35 shadow-xl backdrop-blur-md max-w-[94%]`;
+      pill.innerHTML = `
+        <div class="w-6 h-6 rounded-full bg-black/45 flex items-center justify-center text-xs font-black text-white border border-white/25">
+          ${username.charAt(0).toUpperCase()}
+        </div>
+        <div class="flex flex-col leading-tight min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-black text-white truncate">${escapeHTML(username)}</span>
+            <span class="text-[10px] font-extrabold text-amber-200">${title}</span>
+          </div>
+          <span class="text-[9px] font-bold text-white/95 truncate">${subtitle}</span>
+        </div>
+      `;
+
+      container.appendChild(pill);
+      if (container.children.length > 2) {
+        container.removeChild(container.firstChild);
+      }
+      setTimeout(() => {
+        if (pill.parentNode) pill.parentNode.removeChild(pill);
+      }, 3350);
+    }
+
+    function addChatBubble(username, text, team = null, highlight = false) {
+      const feed = document.getElementById('live-chat-feed');
+      const row = document.createElement('div');
+      const nameColor =
+        team === 'boys' ? 'text-[#00f0ff]' : team === 'girls' ? 'text-[#ff2a85]' : 'text-amber-300';
+
+      row.className = `text-[10px] leading-snug px-2 py-0.5 rounded-lg w-fit max-w-full backdrop-blur-sm ${
+        highlight
+          ? 'bg-black/75 border border-amber-300/45 text-white font-bold'
+          : 'bg-black/45 text-white/90'
+      }`;
+      row.innerHTML = `<span class="font-extrabold ${nameColor} mr-1">${escapeHTML(username)}:</span><span>${escapeHTML(text)}</span>`;
+      feed.appendChild(row);
+
+      while (feed.children.length > 5) {
+        feed.removeChild(feed.firstChild);
+      }
+    }
+
+    /**
+     * PARTICLE & SHAKE EFFECTS
+     */
+    function spawnParticles(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 145 + 35;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: Math.random() * 3.5 + 1.5,
+          color,
+          alpha: 1,
+          decay: Math.random() * 1.8 + 1.2
+        });
+      }
+    }
+
+    function triggerScreenShake(intensity = 8, duration = 0.25) {
+      state.shakeIntensity = Math.max(state.shakeIntensity, intensity);
+      state.shakeTime = Math.max(state.shakeTime, duration);
+    }
+
+    /**
+     * MAIN 60FPS PHYSICS & CANVAS RENDERER
+     */
+    let lastTime = performance.now();
+    let secondAccumulator = 0;
+
+    function update(rawDt) {
+      if (state.slowMoTimer > 0) {
+        state.slowMoTimer = Math.max(0, state.slowMoTimer - rawDt);
+      }
+      const dt = state.slowMoTimer > 0 ? rawDt * 0.35 : rawDt;
+
+      if (state.shakeTime > 0) {
+        state.shakeTime = Math.max(0, state.shakeTime - rawDt);
+      }
+
+      // Round Timer
+      if (!state.roundOver) {
+        secondAccumulator += rawDt;
+        if (secondAccumulator >= 1.0) {
+          secondAccumulator -= 1.0;
+          if (state.roundTimer > 0) {
+            state.roundTimer -= 1;
+            const m = String(Math.floor(state.roundTimer / 60)).padStart(2, '0');
+            const s = String(state.roundTimer % 60).padStart(2, '0');
+            document.getElementById('hud-timer').textContent = `${m}:${s}`;
+          } else {
+            // Sudden death tie-breaker push if timer expires
+            triggerRoundVictory(state.wallNorm >= 0.5 ? 'boys' : 'girls');
+          }
+        }
+      }
+
+      // Handle Round Over K.O. Animation & Countdown
+      if (state.roundOver) {
+        state.koProgress = Math.min(1, state.koProgress + rawDt * 2.2);
+        state.countdownTimer -= rawDt;
+        const secs = Math.max(1, Math.ceil(state.countdownTimer));
+        document.getElementById('victory-countdown').textContent = `Next round in ${secs}s...`;
+
+        for (const c of state.confetti) {
+          c.x += c.vx * rawDt;
+          c.y += c.vy * rawDt;
+          c.rot += c.vRot * rawDt;
+        }
+
+        if (state.countdownTimer <= 0) {
+          startNextRound();
+        }
+        return;
+      }
+
+      const wallY = state.wallNorm * state.height;
+      const champX = state.width * 0.5;
+
+      // Update Both Main Champions' State & Strain Animations
+      ['boys', 'girls'].forEach((team) => {
+        const c = state.champions[team];
+        const isLosing = (team === 'boys' && state.wallNorm < 0.44) || (team === 'girls' && state.wallNorm > 0.56);
+        const speedMult = c.auraTimer > 0 ? 1.8 : isLosing ? 1.5 : 1.0;
+
+        c.strainPhase += dt * 11 * speedMult;
+        if (c.surgeScale > 0) c.surgeScale = Math.max(0, c.surgeScale - dt * 0.85);
+        if (c.flashTimer > 0) c.flashTimer = Math.max(0, c.flashTimer - dt);
+        if (c.auraTimer > 0) c.auraTimer = Math.max(0, c.auraTimer - dt);
+        if (c.mechTimer > 0) c.mechTimer = Math.max(0, c.mechTimer - dt);
+
+        // Emit skid marks & dust clouds from feet when sliding backward!
+        if (Math.abs(state.wallVelocity) > 0.015) {
+          const slidingBack = (team === 'boys' && state.wallVelocity < -0.015) || (team === 'girls' && state.wallVelocity > 0.015);
+          if (slidingBack && Math.random() < 0.55) {
+            const footY = team === 'boys' ? wallY - 125 : wallY + 125;
+            state.particles.push({
+              x: champX + (Math.random() - 0.5) * 65,
+              y: footY,
+              vx: (Math.random() - 0.5) * 45,
+              vy: team === 'boys' ? -30 : 30,
+              size: Math.random() * 5 + 3,
+              color: 'rgba(226, 232, 240, 0.55)',
+              alpha: 0.75,
+              decay: 1.6
+            });
+          }
+        }
+      });
+
+      // Continuous passive push from supporter counts & active auras
+      let boysPassive = 0;
+      let girlsPassive = 0;
+      for (const s of state.supporters.values()) {
+        if (s.team === 'boys') boysPassive += 0.0014;
+        else girlsPassive += 0.0014;
+      }
+      if (state.champions.boys.auraTimer > 0) boysPassive += 0.012;
+      if (state.champions.girls.auraTimer > 0) girlsPassive += 0.012;
+      if (state.champions.boys.mechTimer > 0) boysPassive += 0.025;
+      if (state.champions.girls.mechTimer > 0) girlsPassive += 0.025;
+
+      const netForce = boysPassive - girlsPassive;
+      state.wallVelocity += netForce * dt;
+      state.wallVelocity *= Math.pow(0.055, dt);
+      state.wallNorm += state.wallVelocity * dt;
+
+      // Update Floating Supporter Drones
+      for (const s of state.supporters.values()) {
+        s.bobPhase += dt * 3.5;
+        if (s.beamTimer > 0) s.beamTimer = Math.max(0, s.beamTimer - dt);
+        const targetX = s.anchorX * state.width + Math.cos(s.bobPhase) * 6;
+        const targetY = s.anchorY * state.height + Math.sin(s.bobPhase * 1.3) * 5;
+        s.x += (targetX - s.x) * Math.min(1, dt * 6);
+        s.y += (targetY - s.y) * Math.min(1, dt * 6);
+      }
+
+      // Update Energy Orbs flying from Supporters into their Champion
+      for (let i = state.energyOrbs.length - 1; i >= 0; i--) {
+        const orb = state.energyOrbs[i];
+        const liveChampY = orb.team === 'boys' ? wallY - 62 : wallY + 62;
+        const dx = champX - orb.x;
+        const dy = liveChampY - orb.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 22) {
+          deliverChampionPowerSurge(orb.team, orb.powerAmount, orb.tier, orb.labelText);
+          state.energyOrbs.splice(i, 1);
+        } else {
+          orb.x += (dx / dist) * orb.speed * dt;
+          orb.y += (dy / dist) * orb.speed * dt;
+        }
+      }
+
+      // Ambient friction sparks along the wall
+      if (Math.random() < 0.5) {
+        const sparkX = champX + (Math.random() - 0.5) * 140;
+        const sparkColor = Math.random() < 0.5 ? '#00f0ff' : '#ff2a85';
+        state.particles.push({
+          x: sparkX,
+          y: wallY + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 110,
+          vy: (Math.random() - 0.5) * 110,
+          size: Math.random() * 2.6 + 1,
+          color: sparkColor,
+          alpha: 0.95,
+          decay: 2.5
+        });
+      }
+
+      // Update Shockwaves
+      for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+        const sw = state.shockwaves[i];
+        sw.radius += 430 * dt;
+        sw.alpha = 1 - sw.radius / sw.maxRadius;
+        if (sw.radius >= sw.maxRadius) state.shockwaves.splice(i, 1);
+      }
+
+      // Update Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.alpha -= pt.decay * dt;
+        if (pt.alpha <= 0) state.particles.splice(i, 1);
+      }
+
+      // Update Floating Texts
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= 1.15 * dt;
+        if (ft.alpha <= 0) state.floatingTexts.splice(i, 1);
+      }
+
+      checkWinCondition();
+    }
+
+    function draw() {
+      const w = state.width;
+      const h = state.height;
+      const wallY = state.wallNorm * h;
+      const topGoalY = state.topGoalNorm * h;
+      const bottomGoalY = state.bottomGoalNorm * h;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+
+      // Screen Shake Transform
+      if (state.shakeTime > 0) {
+        const sx = (Math.random() - 0.5) * state.shakeIntensity * 2;
+        const sy = (Math.random() - 0.5) * state.shakeIntensity * 2;
+        ctx.translate(sx, sy);
+      }
+
+      // 1. ARENA TERRITORY BACKGROUNDS (Hidden in Chroma Key Mode)
+      if (!state.chromaMode) {
+        // Boys Territory (Top down to Wall)
+        const boysGrad = ctx.createLinearGradient(0, 0, 0, wallY);
+        boysGrad.addColorStop(0, '#051329');
+        boysGrad.addColorStop(1, '#0b2c59');
+        ctx.fillStyle = boysGrad;
+        ctx.fillRect(0, 0, w, wallY);
+
+        // Girls Territory (Wall down to Bottom)
+        const girlsGrad = ctx.createLinearGradient(0, wallY, 0, h);
+        girlsGrad.addColorStop(0, '#4f0b2b');
+        girlsGrad.addColorStop(1, '#210514');
+        ctx.fillStyle = girlsGrad;
+        ctx.fillRect(0, wallY, w, h - wallY);
+
+        // Central Arena Runway Track
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+        ctx.fillRect(w * 0.22, 0, w * 0.56, h);
+
+        // Grid Lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+        ctx.lineWidth = 1;
+        const gridStep = 36;
+        for (let gx = gridStep; gx < w; gx += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        for (let gy = gridStep; gy < h; gy += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+      }
+
+      // 2. DANGER / K.O. KNOCKOUT LINES
+      drawGoalLine(topGoalY, '#ff2a85', 'BOY K.O. LINE ▲');
+      drawGoalLine(bottomGoalY, '#00f0ff', 'GIRL K.O. LINE ▼');
+
+      // Center 50/50 Marker
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.5);
+      ctx.lineTo(w, h * 0.5);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. SHOCKWAVES
+      for (const sw of state.shockwaves) {
+        ctx.save();
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = Math.max(0, sw.alpha);
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. TWO GIANT OPPOSING MAIN CHAMPIONS (BOY ON TOP, GIRL ON BOTTOM)
+      drawBoyChampion(w * 0.5, wallY);
+      drawGirlChampion(w * 0.5, wallY);
+
+      // 5. FLOATING HOLOGRAPHIC SUPPORTER DRONES & ENERGY BEAMS
+      for (const s of state.supporters.values()) {
+        drawSupporterDrone(s, w * 0.5, wallY);
+      }
+
+      // 6. CENTRAL GLOWING ENERGY BATTLE WALL + TENSION BAR
+      drawBattleWall(wallY);
+
+      // 7. FLYING ENERGY ORBS
+      for (const orb of state.energyOrbs) {
+        ctx.save();
+        const orbColor = orb.tier === 'mech' ? '#facc15' : (orb.team === 'boys' ? '#00f0ff' : '#ff2a85');
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = orbColor;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(orb.x, orb.y, orb.radius * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = orbColor;
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 8. PARTICLES & SPARKS
+      for (const pt of state.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.alpha);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 9. FLOATING POWER NUMBERS
+      for (const ft of state.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.font = `900 ${Math.round(12 * ft.scale)}px 'Orbitron', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      // 10. VICTORY CONFETTI
+      for (const c of state.confetti) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawGoalLine(y, color, label) {
+      const w = state.width;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.88;
+      ctx.font = "800 9px 'Orbitron', sans-serif";
+      ctx.textAlign = 'right';
+      ctx.fillText(label, w - 10, y - 4);
+      ctx.restore();
+    }
+
+    /**
+     * GIANT ANIME/CHIBI BOY CHAMPION (TOP SIDE, PUSHING DOWNWARD AGAINST WALL)
+     */
+    function drawBoyChampion(cx, wallY) {
+      const c = state.champions.boys;
+      const isDanger = state.wallNorm < 0.28;
+      const isLosingKO = state.roundOver && state.koWinner === 'girls';
+
+      ctx.save();
+
+      // If K.O.'d by Girls, launch Boy Champion flying upward off-screen!
+      if (isLosingKO) {
+        ctx.translate(cx, wallY - 60 - state.koProgress * 360);
+        ctx.rotate(state.koProgress * Math.PI * 3);
+      } else {
+        const strainJitterX = (isDanger || Math.abs(state.wallVelocity) > 0.02) ? Math.sin(c.strainPhase * 3.5) * 2.5 : 0;
+        const scale = 1 + c.surgeScale + Math.sin(c.strainPhase) * 0.025;
+        ctx.translate(cx + strainJitterX, wallY - 10);
+        ctx.scale(scale, scale);
+      }
+
+      // Giant Holo-Mech Avatar Backdrop (from Galaxy Gift)
+      if (c.mechTimer > 0) {
+        drawHoloMechBackdrop(true, c.strainPhase);
+      }
+
+      // Super-Saiyan Style Power Aura (from Gifts)
+      if (c.auraTimer > 0) {
+        const auraPulse = 1 + Math.sin(c.strainPhase * 2) * 0.08;
+        const auraGrad = ctx.createRadialGradient(0, -65, 18, 0, -65, 95 * auraPulse);
+        auraGrad.addColorStop(0, 'rgba(0, 240, 255, 0.55)');
+        auraGrad.addColorStop(0.6, 'rgba(250, 204, 21, 0.3)');
+        auraGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath();
+        ctx.arc(0, -65, 95 * auraPulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 1. Braced Sneakers & Legs digging into arena floor (angled back at ~45 deg)
+      const legFlex = Math.sin(c.strainPhase) * 3;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      // Left leg
+      ctx.beginPath();
+      ctx.moveTo(-16, -68);
+      ctx.lineTo(-32, -108 + legFlex);
+      ctx.stroke();
+      // Right leg
+      ctx.beginPath();
+      ctx.moveTo(16, -68);
+      ctx.lineTo(34, -114 - legFlex);
+      ctx.stroke();
+
+      // Cyan Cyber Sneakers
+      ctx.fillStyle = '#00f0ff';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-44, -118 + legFlex, 22, 13, 6);
+      ctx.roundRect(22, -124 - legFlex, 22, 13, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // 2. Athletic Cyber-Hoodie Torso leaning forward toward wall
+      const torsoGrad = ctx.createLinearGradient(0, -85, 0, -25);
+      torsoGrad.addColorStop(0, c.flashTimer > 0 ? '#ffffff' : '#0284c7');
+      torsoGrad.addColorStop(1, c.flashTimer > 0 ? '#bae6fd' : '#1e3a8a');
+
+      ctx.fillStyle = torsoGrad;
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-28, -82, 56, 52, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      // Chest Emblem Bolt
+      ctx.fillStyle = '#00f0ff';
+      ctx.beginPath();
+      ctx.moveTo(2, -70);
+      ctx.lineTo(-8, -54);
+      ctx.lineTo(0, -54);
+      ctx.lineTo(-4, -38);
+      ctx.lineTo(10, -56);
+      ctx.lineTo(1, -56);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3. Muscular Outstretched Arms braced flat against top edge of the wall
+      const armCompress = Math.sin(c.strainPhase) * 2.5;
+      ctx.strokeStyle = '#fed7aa';
+      ctx.lineWidth = 13;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-26, -66);
+      ctx.lineTo(-34, -10 + armCompress);
+      ctx.moveTo(26, -66);
+      ctx.lineTo(34, -10 + armCompress);
+      ctx.stroke();
+
+      // Cyber Wristbands & Hands Pressed Flat on Wall
+      ctx.fillStyle = '#00f0ff';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-43, -14, 18, 12, 5);
+      ctx.roundRect(25, -14, 18, 12, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // 4. Stylized Anime Head & Spiky Cyan/White Hair (Looking down at wall)
+      ctx.save();
+      ctx.translate(0, -34);
+
+      // Face
+      ctx.fillStyle = '#ffedd5';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Spiky Anime Hair
+      ctx.fillStyle = c.auraTimer > 0 ? '#facc15' : '#00f0ff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-27, -4);
+      ctx.lineTo(-34, -22);
+      ctx.lineTo(-18, -18);
+      ctx.lineTo(-14, -36);
+      ctx.lineTo(0, -24);
+      ctx.lineTo(14, -36);
+      ctx.lineTo(18, -18);
+      ctx.lineTo(34, -22);
+      ctx.lineTo(27, -4);
+      ctx.quadraticCurveTo(0, -14, -27, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing Cyber Visor / Headband
+      ctx.fillStyle = '#090a12';
+      ctx.beginPath();
+      ctx.roundRect(-22, -13, 44, 7, 3);
+      ctx.fill();
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(-16, -11, 32, 3);
+
+      // Expressive Eyes & Gritting Mouth
+      if (isDanger) {
+        // Shocked / Straining Eyes + Flying Anime Sweat Drops
+        ctx.fillStyle = '#090a12';
+        ctx.beginPath();
+        ctx.arc(-9, 3, 5, 0, Math.PI * 2);
+        ctx.arc(9, 3, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-9, 3, 2, 0, Math.PI * 2);
+        ctx.arc(9, 3, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sweat drops
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(-32, -8 + Math.sin(c.strainPhase * 2) * 4, 3.5, 0, Math.PI * 2);
+        ctx.arc(33, -4 - Math.sin(c.strainPhase * 2) * 4, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Fierce Determined Eyes
+        ctx.fillStyle = c.auraTimer > 0 ? '#facc15' : '#0284c7';
+        ctx.beginPath();
+        ctx.ellipse(-9, 3, 4.5, 5.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(9, 3, 4.5, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Angled Eyebrows
+        ctx.strokeStyle = '#090a12';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(-15, -3);
+        ctx.lineTo(-4, 0);
+        ctx.moveTo(15, -3);
+        ctx.lineTo(4, 0);
+        ctx.stroke();
+      }
+
+      // Gritting Teeth Mouth
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#090a12';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-8, 12, 16, 6, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    /**
+     * GIANT ANIME/CHIBI GIRL CHAMPION (BOTTOM SIDE, PUSHING UPWARD AGAINST WALL)
+     */
+    function drawGirlChampion(cx, wallY) {
+      const c = state.champions.girls;
+      const isDanger = state.wallNorm > 0.72;
+      const isLosingKO = state.roundOver && state.koWinner === 'boys';
+
+      ctx.save();
+
+      // If K.O.'d by Boys, launch Girl Champion flying downward off-screen!
+      if (isLosingKO) {
+        ctx.translate(cx, wallY + 60 + state.koProgress * 360);
+        ctx.rotate(-state.koProgress * Math.PI * 3);
+      } else {
+        const strainJitterX = (isDanger || Math.abs(state.wallVelocity) > 0.02) ? Math.sin(c.strainPhase * 3.5 + 1) * 2.5 : 0;
+        const scale = 1 + c.surgeScale + Math.sin(c.strainPhase + 1) * 0.025;
+        ctx.translate(cx + strainJitterX, wallY + 10);
+        ctx.scale(scale, scale);
+      }
+
+      // Giant Holo-Mech Avatar Backdrop (from Galaxy Gift)
+      if (c.mechTimer > 0) {
+        drawHoloMechBackdrop(false, c.strainPhase);
+      }
+
+      // Super Power Aura (from Gifts)
+      if (c.auraTimer > 0) {
+        const auraPulse = 1 + Math.sin(c.strainPhase * 2) * 0.08;
+        const auraGrad = ctx.createRadialGradient(0, 65, 18, 0, 65, 95 * auraPulse);
+        auraGrad.addColorStop(0, 'rgba(255, 42, 133, 0.55)');
+        auraGrad.addColorStop(0.6, 'rgba(250, 204, 21, 0.3)');
+        auraGrad.addColorStop(1, 'rgba(255, 42, 133, 0)');
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath();
+        ctx.arc(0, 65, 95 * auraPulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 1. Braced Sneakers & Legs digging into lower arena floor
+      const legFlex = Math.sin(c.strainPhase) * 3;
+      ctx.strokeStyle = '#1e1b4b';
+      ctx.lineWidth = 13;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-16, 68);
+      ctx.lineTo(-32, 108 - legFlex);
+      ctx.moveTo(16, 68);
+      ctx.lineTo(34, 114 + legFlex);
+      ctx.stroke();
+
+      // Neon Pink Cyber Boots
+      ctx.fillStyle = '#ff2a85';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-44, 105 - legFlex, 22, 13, 6);
+      ctx.roundRect(22, 111 + legFlex, 22, 13, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // 2. Flowing Twin-Tails Hair behind body
+      const tailWave = Math.sin(c.strainPhase * 1.4) * 6;
+      ctx.fillStyle = c.auraTimer > 0 ? '#facc15' : '#ff2a85';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      // Left Twin-Tail
+      ctx.beginPath();
+      ctx.moveTo(-22, 36);
+      ctx.quadraticCurveTo(-52, 58 + tailWave, -42, 92);
+      ctx.quadraticCurveTo(-28, 74, -18, 46);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Right Twin-Tail
+      ctx.beginPath();
+      ctx.moveTo(22, 36);
+      ctx.quadraticCurveTo(52, 58 - tailWave, 42, 92);
+      ctx.quadraticCurveTo(28, 74, 18, 46);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 3. Cyber-Jacket Torso leaning upward into the wall
+      const torsoGrad = ctx.createLinearGradient(0, 25, 0, 85);
+      torsoGrad.addColorStop(0, c.flashTimer > 0 ? '#ffffff' : '#db2777');
+      torsoGrad.addColorStop(1, c.flashTimer > 0 ? '#fbcfe8' : '#831843');
+
+      ctx.fillStyle = torsoGrad;
+      ctx.strokeStyle = '#ff2a85';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-27, 30, 54, 50, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      // Heart Core Emblem
+      ctx.fillStyle = '#ff2a85';
+      ctx.beginPath();
+      ctx.arc(-4, 52, 5, 0, Math.PI * 2);
+      ctx.arc(4, 52, 5, 0, Math.PI * 2);
+      ctx.moveTo(-9, 54);
+      ctx.lineTo(0, 64);
+      ctx.lineTo(9, 54);
+      ctx.fill();
+
+      // 4. Outstretched Arms braced flat against bottom edge of the wall
+      const armCompress = Math.sin(c.strainPhase) * 2.5;
+      ctx.strokeStyle = '#fed7aa';
+      ctx.lineWidth = 12;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-25, 64);
+      ctx.lineTo(-33, 10 - armCompress);
+      ctx.moveTo(25, 64);
+      ctx.lineTo(33, 10 - armCompress);
+      ctx.stroke();
+
+      // Pink Cyber Gloves Pressed Flat on Wall
+      ctx.fillStyle = '#ff2a85';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-42, 2, 18, 12, 5);
+      ctx.roundRect(24, 2, 18, 12, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // 5. Stylized Anime Girl Head & Cat-Ear Headphones (Looking up at wall)
+      ctx.save();
+      ctx.translate(0, 34);
+
+      // Face
+      ctx.fillStyle = '#ffedd5';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Bangs & Hair Crown
+      ctx.fillStyle = c.auraTimer > 0 ? '#facc15' : '#ff2a85';
+      ctx.beginPath();
+      ctx.arc(0, 4, 26, 0, Math.PI, false);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing Cat-Ear Headphones
+      ctx.fillStyle = '#090a12';
+      ctx.strokeStyle = '#ff2a85';
+      ctx.lineWidth = 2.2;
+      // Left Ear
+      ctx.beginPath();
+      ctx.moveTo(-22, 14);
+      ctx.lineTo(-28, 30);
+      ctx.lineTo(-10, 22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Right Ear
+      ctx.beginPath();
+      ctx.moveTo(22, 14);
+      ctx.lineTo(28, 30);
+      ctx.lineTo(10, 22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Expressive Eyes & Gritting Mouth (Facing upward toward wall)
+      if (isDanger) {
+        ctx.fillStyle = '#090a12';
+        ctx.beginPath();
+        ctx.arc(-9, -4, 5, 0, Math.PI * 2);
+        ctx.arc(9, -4, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-9, -4, 2, 0, Math.PI * 2);
+        ctx.arc(9, -4, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sweat drops
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(-31, 6 + Math.sin(c.strainPhase * 2) * 4, 3.5, 0, Math.PI * 2);
+        ctx.arc(32, 4 - Math.sin(c.strainPhase * 2) * 4, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = c.auraTimer > 0 ? '#facc15' : '#db2777';
+        ctx.beginPath();
+        ctx.ellipse(-9, -4, 4.5, 5.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(9, -4, 4.5, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Determined Eyebrows
+        ctx.strokeStyle = '#090a12';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(-15, 2);
+        ctx.lineTo(-4, -1);
+        ctx.moveTo(15, 2);
+        ctx.lineTo(4, -1);
+        ctx.stroke();
+      }
+
+      // Gritting Teeth Mouth
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#090a12';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-8, -18, 16, 6, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    /**
+     * GIANT HOLOGRAPHIC MECH SILHOUETTE (FROM GALAXY GIFT)
+     */
+    function drawHoloMechBackdrop(isBoys, phase) {
+      const dir = isBoys ? -1 : 1;
+      const color = isBoys ? 'rgba(0, 240, 255, 0.28)' : 'rgba(255, 42, 133, 0.28)';
+      const stroke = isBoys ? '#00f0ff' : '#ff2a85';
+      const hover = Math.sin(phase * 1.5) * 4;
+
+      ctx.save();
+      ctx.translate(0, dir * 75 + hover);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.5;
+
+      // Mech Shoulders & Chest Armor
+      ctx.beginPath();
+      ctx.moveTo(-72, dir * -20);
+      ctx.lineTo(-48, dir * 35);
+      ctx.lineTo(48, dir * 35);
+      ctx.lineTo(72, dir * -20);
+      ctx.lineTo(32, dir * -45);
+      ctx.lineTo(-32, dir * -45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing Mech Eyes
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-20, dir * -12, 14, 5);
+      ctx.fillRect(6, dir * -12, 14, 5);
+
+      ctx.restore();
+    }
+
+    /**
+     * FLOATING HOLOGRAPHIC VIEWER SUPPORTER DRONE
+     */
+    function drawSupporterDrone(s, champX, wallY) {
+      const isBoys = s.team === 'boys';
+      const primary = isBoys ? '#00f0ff' : '#ff2a85';
+      const champY = isBoys ? wallY - 62 : wallY + 62;
+
+      // Draw Energy Transfer Lightning Beam when viewer just sent chat/tap/gift
+      if (s.beamTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = primary;
+        ctx.globalAlpha = Math.min(1, s.beamTimer * 2.8);
+        ctx.lineWidth = 3;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = primary;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        const midX = (s.x + champX) * 0.5 + (Math.random() - 0.5) * 18;
+        const midY = (s.y + champY) * 0.5 + (Math.random() - 0.5) * 18;
+        ctx.lineTo(midX, midY);
+        ctx.lineTo(champX, champY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(s.x, s.y);
+
+      // Drone Ring & Avatar Circle
+      ctx.fillStyle = '#090a12';
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Viewer Initial
+      ctx.fillStyle = primary;
+      ctx.font = '900 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(s.username.charAt(0).toUpperCase(), 0, 0.5);
+
+      // @username Badge
+      ctx.font = '700 8.5px Inter, sans-serif';
+      const textW = ctx.measureText(s.username).width;
+      const badgeY = isBoys ? -23 : 13;
+
+      ctx.fillStyle = 'rgba(8, 9, 15, 0.8)';
+      ctx.beginPath();
+      ctx.roundRect(-textW / 2 - 4, badgeY, textW + 8, 11, 4);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(s.username, 0, badgeY + 5.8);
+
+      ctx.restore();
+    }
+
+    /**
+     * CENTRAL GLOWING ENERGY BATTLE WALL + PERCENTAGE TENSION BAR
+     */
+    function drawBattleWall(wallY) {
+      const w = state.width;
+      const barH = 18;
+
+      ctx.save();
+
+      // Outer Energy Clash Glow
+      const clashGrad = ctx.createLinearGradient(0, wallY - 26, 0, wallY + 26);
+      clashGrad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+      clashGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.42)');
+      clashGrad.addColorStop(1, 'rgba(255, 42, 133, 0)');
+      ctx.fillStyle = clashGrad;
+      ctx.fillRect(0, wallY - 26, w, 52);
+
+      // Metallic Barrier Beam
+      const beamGrad = ctx.createLinearGradient(0, wallY - barH / 2, 0, wallY + barH / 2);
+      beamGrad.addColorStop(0, '#00f0ff');
+      beamGrad.addColorStop(0.5, '#ffffff');
+      beamGrad.addColorStop(1, '#ff2a85');
+
+      ctx.fillStyle = beamGrad;
+      ctx.shadowBlur = 18;
+      ctx.shadowColor = '#ffffff';
+      ctx.fillRect(0, wallY - barH / 2, w, barH);
+      ctx.shadowBlur = 0;
+
+      // Hazard Diagonal Stripes
+      ctx.fillStyle = 'rgba(9, 10, 18, 0.25)';
+      for (let sx = -20; sx < w + 20; sx += 24) {
+        ctx.beginPath();
+        ctx.moveTo(sx, wallY - barH / 2);
+        ctx.lineTo(sx + 10, wallY - barH / 2);
+        ctx.lineTo(sx + 2, wallY + barH / 2);
+        ctx.lineTo(sx - 8, wallY + barH / 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Percentage Tension Pill in Center of Wall
+      const span = state.bottomGoalNorm - state.topGoalNorm;
+      const boysPct = Math.round(
+        Math.max(0, Math.min(100, ((state.wallNorm - state.topGoalNorm) / span) * 100))
+      );
+      const girlsPct = 100 - boysPct;
+
+      const pillW = 192;
+      const pillH = 24;
+      ctx.fillStyle = '#090a12';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(w / 2 - pillW / 2, wallY - pillH / 2, pillW, pillH, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = "900 10px 'Orbitron', sans-serif";
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillText(`BOYS ${boysPct}%`, w / 2 - 45, wallY + 3.5);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('|', w / 2, wallY + 3.5);
+
+      ctx.fillStyle = '#ff2a85';
+      ctx.fillText(`${girlsPct}% GIRLS`, w / 2 + 46, wallY + 3.5);
+
+      ctx.restore();
+    }
+
+    function gameLoop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      update(dt);
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * AUTOMATED TIKTOK BOT BATTLE LOOP
+     */
+    let botTimerId = null;
+
+    function startBotLoop() {
+      if (botTimerId) clearInterval(botTimerId);
+      botTimerId = setInterval(() => {
+        if (!state.autoBot || state.roundOver) return;
+
+        const boysFavor = state.wallNorm < 0.46 ? 0.56 : state.wallNorm > 0.54 ? 0.44 : 0.5;
+        const isBoys = Math.random() < boysFavor;
+        const team = isBoys ? 'boys' : 'girls';
+        const pool = isBoys ? BOYS_BOT_NAMES : GIRLS_BOT_NAMES;
+        const botUser = pool[Math.floor(Math.random() * pool.length)];
+
+        const roll = Math.random();
+        if (roll < 0.78) {
+          const cmds = isBoys ? ['1', 'boys', 'B', 'BOY CHAMP GO 💙'] : ['2', 'girls', 'G', 'GIRL CHAMP POWER 💖'];
+          handleViewerChat(botUser, cmds[Math.floor(Math.random() * cmds.length)]);
+        } else if (roll < 0.94) {
+          triggerTapBurst(team, 8, botUser);
+        } else {
+          const gifts = ['rose', 'rose', 'gg', 'doughnut'];
+          triggerGift(gifts[Math.floor(Math.random() * gifts.length)], team, botUser);
+        }
+      }, state.botIntervalMs);
+    }
+
+    /**
+     * SIMULATOR CONTROL DECK HANDLERS
+     */
+    function setGiftTarget(team) {
+      state.giftTargetTeam = team;
+      const boysBtn = document.getElementById('target-boys-btn');
+      const girlsBtn = document.getElementById('target-girls-btn');
+
+      if (team === 'boys') {
+        boysBtn.className = 'px-2.5 py-1 rounded-lg bg-[#00f0ff] text-slate-950 transition-all';
+        girlsBtn.className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition-all';
+      } else {
+        girlsBtn.className = 'px-2.5 py-1 rounded-lg bg-[#ff2a85] text-white transition-all';
+        boysBtn.className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition-all';
+      }
+    }
+
+    function sendCustomCommand(cmd) {
+      const user = document.getElementById('custom-username').value || 'TikTok_VIP';
+      handleViewerChat(user, cmd);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('custom-chat-input');
+      const user = document.getElementById('custom-username').value || 'TikTok_VIP';
+      if (input.value.trim()) {
+        handleViewerChat(user, input.value);
+        input.value = '';
+      }
+    }
+
+    function spawnSupporterWave() {
+      for (let i = 0; i < 3; i++) {
+        const bName = `${BOYS_BOT_NAMES[Math.floor(Math.random() * BOYS_BOT_NAMES.length)]}_${Math.floor(Math.random() * 99)}`;
+        const gName = `${GIRLS_BOT_NAMES[Math.floor(Math.random() * GIRLS_BOT_NAMES.length)]}_${Math.floor(Math.random() * 99)}`;
+        handleViewerChat(bName, '1');
+        handleViewerChat(gName, '2');
+      }
+    }
+
+    function toggleAutoBot() {
+      state.autoBot = !state.autoBot;
+      const btn = document.getElementById('btn-autobot');
+      if (state.autoBot) {
+        btn.textContent = '● Auto-Bot: ON';
+        btn.className = 'sim-btn px-3 py-1.5 rounded-xl font-extrabold text-xs uppercase tracking-wider bg-gradient-to-r from-[#00f0ff] to-[#ff2a85] text-slate-950 shadow-md';
+      } else {
+        btn.textContent = '○ Auto-Bot: OFF';
+        btn.className = 'sim-btn px-3 py-1.5 rounded-xl font-extrabold text-xs uppercase tracking-wider bg-white/10 text-slate-300 border border-white/15';
+      }
+    }
+
+    function updateBotIntensity() {
+      const val = document.getElementById('bot-intensity').value;
+      state.botIntervalMs = val === 'chill' ? 1150 : val === 'chaos' ? 280 : 650;
+      startBotLoop();
+    }
+
+    function toggleSound() {
+      sfx.muted = !sfx.muted;
+      document.getElementById('btn-sound').textContent = sfx.muted ? '🔇' : '🔊';
+    }
+
+    function toggleChroma() {
+      state.chromaMode = !state.chromaMode;
+      document.getElementById('stream-stage').classList.toggle('chroma-mode', state.chromaMode);
+    }
+
+    function toggleFullscreen() {
+      document.body.classList.toggle('obs-fullscreen');
+      const exitBtn = document.getElementById('exit-fullscreen-btn');
+      exitBtn.classList.toggle('hidden', !document.body.classList.contains('obs-fullscreen'));
+      setTimeout(resizeCanvas, 50);
+    }
+
+    function resetMatch() {
+      state.round = 1;
+      state.roundTimer = 90;
+      state.boysWins = 0;
+      state.girlsWins = 0;
+      state.wallNorm = 0.5;
+      state.wallVelocity = 0;
+      state.roundOver = false;
+      state.koWinner = null;
+      state.koProgress = 0;
+      state.supporters.clear();
+      state.viewerTeams.clear();
+      state.processedGiftStreaks.clear();
+      state.energyOrbs = [];
+      state.particles = [];
+      state.floatingTexts = [];
+      state.confetti = [];
+
+      state.champions.boys.power = 100;
+      state.champions.boys.mechTimer = 0;
+      state.champions.boys.auraTimer = 0;
+      state.champions.girls.power = 100;
+      state.champions.girls.mechTimer = 0;
+      state.champions.girls.auraTimer = 0;
+
+      document.getElementById('live-chat-feed').innerHTML = '';
+      const overlay = document.getElementById('victory-overlay');
+      overlay.classList.remove('opacity-100', 'scale-100');
+      overlay.classList.add('opacity-0', 'scale-95');
+
+      spawnSupporterWave();
+      updateHUD();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    // Direct Canvas Tap: Top Half powers Boy Champion, Bottom Half powers Girl Champion!
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickY = e.clientY - rect.top;
+      const team = clickY < rect.height * state.wallNorm ? 'boys' : 'girls';
+      triggerTapBurst(team, 6);
+    });
+
+    // Boot Up on Window Load
+    window.onload = function () {
+      resizeCanvas();
+      spawnSupporterWave();
+      updateHUD();
+      startBotLoop();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
