@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BOYS VS GIRLS: WALL PUSH BATTLE — TikTok Live Interactive Overlay</title>
+  <title>BOYS VS GIRLS: WALL PUSH BATTLE — Live Overlay & OBS Sync</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +35,7 @@
       font-family: 'Orbitron', sans-serif;
     }
 
-    /* 9:16 Vertical TikTok Live Stage */
+    /* 9:16 Vertical Stream Stage */
     #stream-stage {
       aspect-ratio: 9 / 16;
       height: min(92vh, 860px);
@@ -49,7 +49,7 @@
         0 14px 48px rgba(255, 42, 133, 0.28),
         0 25px 70px rgba(0, 0, 0, 0.92);
       background: #0a0c16;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
     }
 
     /* OBS Clean Fullscreen Mode (?obs=1 or toggleFullscreen) */
@@ -66,10 +66,12 @@
       max-width: 100vw !important;
       justify-content: center;
       align-items: center;
+      width: 100vw;
       height: 100vh;
     }
     body.obs-fullscreen #stream-stage {
       height: 100vh;
+      width: 100vw;
       max-width: 100vw;
       border-radius: 0;
       box-shadow: none;
@@ -93,7 +95,7 @@
       border-radius: 999px;
     }
 
-    /* TikTok Gift Banner Animation */
+    /* Gift Banner Animation */
     @keyframes giftPopSlide {
       0% { transform: translateX(-115%) scale(0.9); opacity: 0; }
       14% { transform: translateX(0) scale(1.03); opacity: 1; }
@@ -111,7 +113,7 @@
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 26%, black 100%);
     }
 
-    /* Button Press Feel */
+    /* Tactile Press Feel */
     .sim-btn {
       transition: transform 0.08s ease, filter 0.15s ease, background-color 0.15s ease;
     }
@@ -126,17 +128,17 @@
   <div id="main-wrapper" class="w-full max-w-[1480px] flex flex-col lg:flex-row items-center justify-center gap-6">
 
     <!-- =========================================================
-         LEFT / CENTER: 9:16 VERTICAL TIKTOK LIVE STREAM VIEWPORT
+         9:16 VERTICAL BATTLE ARENA VIEWPORT
     ========================================================= -->
     <div id="stream-stage" class="flex-shrink-0 select-none">
       <!-- Interactive Tug-of-War Game Canvas -->
       <canvas id="gameCanvas" class="w-full h-full block cursor-pointer"></canvas>
 
       <!-- =======================================================
-           TOP HUD: STREAM STATUS, MVP BAR & BOYS CHAMPION BANNER
+           TOP HUD: STREAM STATUS, HYPE METER, MVP BAR & BOYS BANNER
       ======================================================= -->
       <div class="absolute top-0 left-0 right-0 p-3 pointer-events-none flex flex-col gap-1.5 z-10">
-        
+
         <!-- Live Badge, Round Timer & Match Score Pill -->
         <div class="flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1.5 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15">
@@ -161,6 +163,17 @@
           <div class="bg-black/70 backdrop-blur-md px-2 py-1 rounded-full border border-white/15">
             <span id="hud-total-players" class="text-[10px] font-extrabold text-slate-200">0 Fans</span>
           </div>
+        </div>
+
+        <!-- LIVE HYPE & COMBO METER -->
+        <div class="flex items-center gap-2 bg-black/65 backdrop-blur-md rounded-xl px-2.5 py-1 border border-white/10">
+          <span class="text-[10px] font-arcade font-black text-amber-300 whitespace-nowrap">🔥 HYPE</span>
+          <div class="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+            <div id="hud-hype-bar" class="h-full w-1/5 bg-gradient-to-r from-[#00f0ff] via-amber-300 to-[#ff2a85] transition-all duration-150"></div>
+          </div>
+          <span id="hud-hype-text" class="font-arcade text-[10px] font-black text-amber-200 tabular-nums">20%</span>
+          <span class="text-white/20">•</span>
+          <span id="hud-combo-text" class="font-arcade text-[10px] font-black text-cyan-200 tabular-nums">x1</span>
         </div>
 
         <!-- TOP 3 MVP SUPPORTERS STRIP -->
@@ -199,7 +212,7 @@
                 <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-[#00f0ff]/20 text-cyan-200 border border-[#00f0ff]/30">Type "1" or "B"</span>
               </div>
               <div class="text-[10px] font-semibold text-cyan-200/85">
-                <span id="boys-count">0</span> Supporters • Tap Top Half
+                <span id="boys-count">0</span> Supporters • <span id="boys-push-count" class="font-bold text-cyan-100">0</span> Pushes
               </div>
             </div>
           </div>
@@ -210,7 +223,7 @@
           </div>
         </div>
 
-        <!-- FLOATING TIKTOK GIFT ALERT PILLS -->
+        <!-- FLOATING GIFT / EVENT ALERT PILLS -->
         <div id="gift-alert-container" class="flex flex-col gap-1.5 mt-0.5 min-h-[40px]"></div>
       </div>
 
@@ -234,7 +247,7 @@
            BOTTOM HUD: LIVE CHAT OVERLAY & GIRLS CHAMPION BANNER
       ======================================================= -->
       <div class="absolute bottom-0 left-0 right-0 p-3 pointer-events-none flex flex-col gap-1.5 z-10">
-        
+
         <!-- Compact Translucent Live Chat Feed -->
         <div id="live-chat-feed" class="w-[78%] h-24 overflow-hidden flex flex-col justify-end gap-1 chat-mask">
           <!-- Chat bubbles injected dynamically -->
@@ -252,7 +265,7 @@
                 <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-[#ff2a85]/20 text-pink-200 border border-[#ff2a85]/30">Type "2" or "G"</span>
               </div>
               <div class="text-[10px] font-semibold text-pink-200/85">
-                <span id="girls-count">0</span> Supporters • Tap Bottom Half
+                <span id="girls-count">0</span> Supporters • <span id="girls-push-count" class="font-bold text-pink-100">0</span> Pushes
               </div>
             </div>
           </div>
@@ -264,18 +277,18 @@
         </div>
       </div>
 
-      <!-- Exit OBS Fullscreen Floating Button (Hidden when launched with ?obs=1) -->
+      <!-- Exit OBS Fullscreen Floating Button (Always hidden in ?obs=1 URL mode) -->
       <button id="exit-fullscreen-btn" onclick="toggleFullscreen()" class="hidden fixed top-4 right-4 z-50 bg-black/80 hover:bg-black text-white text-xs font-bold px-3.5 py-2 rounded-full border border-white/25 shadow-lg">
         ✕ Exit OBS View
       </button>
     </div>
 
     <!-- =========================================================
-         RIGHT SIDE PANEL: TIKTOK LIVE CONNECTION & SIMULATOR DECK
+         RIGHT SIDE PANEL: CONTROLLER, OBS URL SYNC & BRIDGE DRAWER
     ========================================================= -->
     <div id="simulator-panel" class="w-full max-w-[540px] bg-[#10121e] border border-white/10 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5 max-h-[94vh] overflow-y-auto">
-      
-      <!-- Header & OBS Capture Controls -->
+
+      <!-- Header & Quick Action Controls -->
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
         <div>
           <div class="flex items-center gap-2">
@@ -283,7 +296,9 @@
             <span class="w-2.5 h-2.5 rounded-full bg-[#ff2a85] -ml-1"></span>
             <h1 class="font-arcade text-sm sm:text-base font-black tracking-wide text-white">CHAMPIONS WALL CLASH</h1>
           </div>
-          <p class="text-[11px] text-slate-400">Operate here in browser • Paste <code class="text-cyan-300">?obs=1</code> URL in OBS</p>
+          <p class="text-[11px] text-slate-400">
+            Controller &amp; OBS Sync • <span id="sync-status-pill" class="text-emerald-300 font-bold">● Sync Active (bvg_sync_v1)</span>
+          </p>
         </div>
 
         <div class="flex items-center gap-1.5">
@@ -300,33 +315,59 @@
       </div>
 
       <!-- =========================================================
-           OBS BROWSER SOURCE URL BAR (ONE-CLICK COPY ?obs=1)
+           OBS BROWSER SOURCE URL BAR (?obs=1 & ?obs=1&chroma=1)
       ========================================================= -->
       <div class="bg-gradient-to-r from-cyan-950/70 via-slate-900 to-pink-950/60 rounded-2xl p-3 border border-white/15 flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-black uppercase tracking-wider text-cyan-200">📺 OBS-Only Browser Source URL</span>
-          <span class="text-[10px] font-bold text-emerald-300">Auto-hides controls + auto-connects</span>
+          <span class="text-[11px] font-black uppercase tracking-wider text-cyan-200">📺 OBS Browser Source URLs</span>
+          <span class="text-[10px] font-bold text-emerald-300">Auto-syncs with this tab</span>
         </div>
 
         <div class="flex items-center gap-1.5">
-          <input id="obs-url-display" type="text" readonly value="https://extremepughgl-beep.github.io/boys-vs-girls-tiktok/?obs=1"
+          <input id="obs-url-display" type="text" readonly value="?obs=1"
             class="flex-1 bg-slate-950/90 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] font-mono text-cyan-300 focus:outline-none select-all" />
           <button id="btn-copy-obs-url" onclick="copyObsUrl(false)" class="sim-btn px-3 py-1.5 rounded-xl bg-[#00f0ff] hover:brightness-110 text-slate-950 font-black text-[11px] whitespace-nowrap shadow">
-            📋 Copy OBS URL
+            📋 Copy OBS URL (?obs=1)
           </button>
           <button id="btn-copy-obs-chroma-url" onclick="copyObsUrl(true)" title="Copy OBS URL with Green Screen Chroma Key enabled" class="sim-btn px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-extrabold text-[11px] whitespace-nowrap">
-            🟩 +Chroma
+            🟩 Copy OBS + Chroma
+          </button>
+        </div>
+        <div id="copy-feedback-banner" class="hidden text-[11px] font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 rounded-xl px-2.5 py-1"></div>
+      </div>
+
+      <!-- =========================================================
+           INSTANT PUSH & TAP BURST QUICK BAR
+      ========================================================= -->
+      <div class="bg-white/[0.03] rounded-2xl p-3 border border-white/10 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">⚡ Instant Wall Push &amp; Tap Bursts</span>
+          <span class="text-[10px] text-slate-400">Syncs live to OBS</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="triggerPushBurst('boys', 65, 'Controller_B')" class="sim-btn py-2 px-3 rounded-xl bg-gradient-to-r from-blue-600/45 to-cyan-500/45 hover:brightness-110 border border-[#00f0ff]/60 text-xs font-black text-cyan-100 flex items-center justify-center gap-1.5">
+            <span>⬆️</span> <span>+ Boys Push</span>
+          </button>
+          <button onclick="triggerPushBurst('girls', 65, 'Controller_G')" class="sim-btn py-2 px-3 rounded-xl bg-gradient-to-r from-rose-600/45 to-pink-500/45 hover:brightness-110 border border-[#ff2a85]/60 text-xs font-black text-pink-100 flex items-center justify-center gap-1.5">
+            <span>⬇️</span> <span>+ Girls Push</span>
+          </button>
+          <button onclick="triggerTapBurst('boys', 20, 'Tapper_B')" class="sim-btn py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-[#00f0ff]/40 text-xs font-black text-cyan-200 flex items-center justify-center gap-1.5">
+            <span>💙</span> <span>Tap Burst Boys (+20)</span>
+          </button>
+          <button onclick="triggerTapBurst('girls', 20, 'Tapper_G')" class="sim-btn py-2 px-3 rounded-xl bg-pink-500/15 hover:bg-pink-500/25 border border-[#ff2a85]/40 text-xs font-black text-pink-200 flex items-center justify-center gap-1.5">
+            <span>💖</span> <span>Tap Burst Girls (+20)</span>
           </button>
         </div>
       </div>
 
       <!-- =========================================================
-           REAL TIKTOK LIVE CONNECTION ENGINE (MULTI-METHOD BRIDGE)
+           TIKTOK LIVE / WEBSOCKET BRIDGE DRAWER
       ========================================================= -->
       <div class="bg-gradient-to-br from-slate-900/95 to-indigo-950/40 rounded-2xl p-3.5 border border-[#00f0ff]/30 flex flex-col gap-2.5 shadow-lg">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-black uppercase tracking-wider text-white">🔗 TikTok Live Bridge</span>
+            <span class="text-xs font-black uppercase tracking-wider text-white">🔗 TikTok Live / WS Bridge</span>
             <span id="live-ws-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/35">
               <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
               <span>DISCONNECTED</span>
@@ -334,99 +375,68 @@
           </div>
 
           <button id="btn-toggle-bridge-drawer" onclick="toggleBridgeDrawer()" class="sim-btn text-[11px] font-bold text-[#00f0ff] hover:underline">
-            Hide Settings ▲
+            Hide Drawer ▲
           </button>
         </div>
 
-        <!-- Collapsible Connection Settings Drawer -->
         <div id="bridge-settings-drawer" class="flex flex-col gap-2.5 pt-1 border-t border-white/10">
-          <!-- Method Tabs -->
-          <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-white/10 text-[10px] font-extrabold">
-            <button id="tab-method-tikfinity" onclick="selectBridgeMethod('tikfinity')" class="py-1.5 px-2 rounded-lg bg-[#00f0ff] text-slate-950 transition-all">
-              TikFinity / Local
-            </button>
-            <button id="tab-method-relay" onclick="selectBridgeMethod('relay')" class="py-1.5 px-2 rounded-lg text-slate-400 hover:text-white transition-all">
-              Custom WS Relay
-            </button>
-            <button id="tab-method-api" onclick="selectBridgeMethod('api')" class="py-1.5 px-2 rounded-lg text-slate-400 hover:text-white transition-all">
-              JS / OBS API
-            </button>
-          </div>
-
-          <!-- Method A & B: WebSocket URL + Optional @Username -->
-          <div id="bridge-ws-fields" class="flex flex-col gap-2">
-            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-              <div class="sm:col-span-3">
-                <label class="block text-[10px] font-bold text-slate-400 mb-0.5">WebSocket Endpoint URL</label>
-                <input id="ws-url-input" type="text" value="ws://localhost:21213/" placeholder="ws://localhost:21213/"
-                  class="w-full bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-mono text-cyan-200 focus:outline-none focus:border-[#00f0ff]" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[10px] font-bold text-slate-400 mb-0.5">TikTok @Username (Relay)</label>
-                <input id="tiktok-handle-input" type="text" placeholder="@yourhandle"
-                  class="w-full bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-[#ff2a85]" />
-              </div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold text-slate-400 mb-0.5">WebSocket Endpoint URL</label>
+              <input id="ws-url-input" type="text" value="ws://localhost:21213/" placeholder="ws://localhost:21213/"
+                class="w-full bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-mono text-cyan-200 focus:outline-none focus:border-[#00f0ff]" />
             </div>
-
-            <!-- Gift Routing & Auto-Reconnect Options -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
-              <div>
-                <label class="block text-[10px] font-bold text-slate-400 mb-0.5">Gift-to-Team Routing</label>
-                <select id="gift-routing-mode" class="w-full bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-200 focus:outline-none">
-                  <option value="smart" selected>Smart (Viewer Team + Gift Theme)</option>
-                  <option value="balance">Underdog Auto-Balance</option>
-                  <option value="theme_only">Strict Gift Theme (Rose=Girls, GG=Boys)</option>
-                </select>
-              </div>
-
-              <div class="flex flex-col gap-1 pt-2 sm:pt-3">
-                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer">
-                  <input id="chk-auto-reconnect" type="checkbox" checked class="accent-[#00f0ff] rounded" />
-                  <span>Auto-Reconnect</span>
-                </label>
-                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer">
-                  <input id="chk-pause-bots-live" type="checkbox" checked class="accent-[#ff2a85] rounded" />
-                  <span>Auto-Pause Test Bots on Live</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Connect / Disconnect + Copy Node Relay Script Buttons -->
-            <div class="flex flex-wrap items-center gap-2 pt-0.5">
-              <button id="btn-ws-connect" onclick="toggleTikTokConnection()" class="sim-btn flex-1 py-2 px-3 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-[#00f0ff] to-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20">
-                ⚡ Connect to TikTok Live
-              </button>
-              <button id="btn-copy-relay" onclick="copyNodeRelayScript()" class="sim-btn py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-extrabold text-amber-200">
-                📋 Copy Node.js Relay
-              </button>
-            </div>
-            <div id="bridge-status-msg" class="text-[10px] text-slate-400 leading-tight">
-              Ready: Open <b>TikFinity / IndoFinity</b> (port 21213) or use the Node.js relay, then click Connect.
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-400 mb-0.5">TikTok @Username (Optional)</label>
+              <input id="tiktok-handle-input" type="text" placeholder="@yourhandle"
+                class="w-full bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-[#ff2a85]" />
             </div>
           </div>
 
-          <!-- Method C: Direct JS / PostMessage API Info -->
-          <div id="bridge-api-fields" class="hidden flex-col gap-1.5 bg-slate-950/80 p-2.5 rounded-xl border border-white/10 text-[10px] text-slate-300">
-            <div class="font-extrabold text-[#00f0ff]">Global Browser / OBS Injection API:</div>
-            <code class="block bg-black/70 p-2 rounded-lg text-[10px] text-emerald-300 font-mono overflow-x-auto">
-              window.tiktokEvent('chat', { uniqueId: 'alex', comment: '1' });<br>
-              window.tiktokEvent('gift', { uniqueId: 'luna', giftName: 'Galaxy', diamondCount: 1000, repeatCount: 1 });<br>
-              window.tiktokEvent('like', { uniqueId: 'alex', likeCount: 15 });<br>
-              window.tiktokEvent('follow', { uniqueId: 'maya' });
-            </code>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-0.5">Gift-to-Team Routing</label>
+              <select id="gift-routing-mode" class="w-full bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-200 focus:outline-none">
+                <option value="smart" selected>Smart (Viewer Team + Gift Theme)</option>
+                <option value="balance">Underdog Auto-Balance</option>
+                <option value="theme_only">Strict Gift Theme</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1 pt-2 sm:pt-3">
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer">
+                <input id="chk-auto-reconnect" type="checkbox" checked class="accent-[#00f0ff] rounded" />
+                <span>Auto-Reconnect</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer">
+                <input id="chk-pause-bots-live" type="checkbox" checked class="accent-[#ff2a85] rounded" />
+                <span>Auto-Pause Bots on Live</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-0.5">
+            <button id="btn-ws-connect" onclick="toggleTikTokConnection()" class="sim-btn flex-1 py-2 px-3 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-[#00f0ff] to-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20">
+              ⚡ Connect / Reconnect WS
+            </button>
+            <button onclick="forceSyncStateToOBS()" class="sim-btn py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-extrabold text-cyan-200">
+              🔄 Force Sync OBS
+            </button>
+          </div>
+          <div id="bridge-status-msg" class="text-[10px] text-slate-400 leading-tight">
+            Ready: Connect to TikFinity / IndoFinity (<span class="font-mono text-cyan-300">ws://localhost:21213/</span>) or use the simulator &amp; gift buttons below.
           </div>
         </div>
       </div>
 
       <!-- =========================================================
-           TEST / SIMULATOR SECTION
+           AUTO-BOT, RESET & SIMULATOR CONTROLS
       ========================================================= -->
       <div class="flex items-center gap-2 pt-0.5">
-        <span class="text-[10px] font-black uppercase tracking-widest text-amber-300/90">🧪 Test / Simulator Controls</span>
+        <span class="text-[10px] font-black uppercase tracking-widest text-amber-300/90">🧪 Event &amp; Gift Simulator</span>
         <div class="h-px flex-1 bg-white/10"></div>
       </div>
 
-      <!-- Auto-Bot Battle Simulator Controls -->
       <div class="bg-white/[0.03] rounded-2xl p-3 border border-white/10 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <button id="btn-autobot" onclick="toggleAutoBot()" class="sim-btn px-3 py-1.5 rounded-xl font-extrabold text-xs uppercase tracking-wider bg-gradient-to-r from-[#00f0ff] to-[#ff2a85] text-slate-950 shadow-md">
@@ -443,16 +453,16 @@
           <button onclick="spawnSupporterWave()" class="sim-btn px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white border border-white/10">
             +6 Fans
           </button>
-          <button onclick="resetMatch()" class="sim-btn px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold">
-            ↻ Reset
+          <button onclick="resetBattle()" class="sim-btn px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/35 text-xs font-black">
+            ↻ Reset Battle
           </button>
         </div>
       </div>
 
-      <!-- 1. Custom @Username & Chat Command Tester -->
+      <!-- Custom @Username & Chat Command Tester -->
       <div class="bg-white/[0.03] rounded-2xl p-3 border border-white/10 flex flex-col gap-2">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">1. Viewer Chat & Energy Orb Tester</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Chat &amp; Command Event Tester</span>
           <span class="text-[10px] text-slate-400">Commands: <b class="text-[#00f0ff]">1 / B / boys</b> • <b class="text-[#ff2a85]">2 / G / girls</b></span>
         </div>
 
@@ -479,29 +489,11 @@
         </form>
       </div>
 
-      <!-- 2. Screen Tap / Like Burst Simulator -->
-      <div class="bg-white/[0.03] rounded-2xl p-3 border border-white/10 flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">2. Screen Tap / Like Energy Bursts</span>
-          <span class="text-[10px] text-slate-400">Or click Top/Bottom of arena</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="triggerTapBurst('boys', 15)" class="sim-btn py-2 px-3 rounded-xl bg-gradient-to-r from-blue-600/35 to-cyan-500/35 hover:brightness-110 border border-[#00f0ff]/50 text-xs font-black text-cyan-200 flex items-center justify-center gap-1.5">
-            <span>💙</span> <span>+15 Boys Taps</span>
-          </button>
-          <button onclick="triggerTapBurst('girls', 15)" class="sim-btn py-2 px-3 rounded-xl bg-gradient-to-r from-rose-600/35 to-pink-500/35 hover:brightness-110 border border-[#ff2a85]/50 text-xs font-black text-pink-200 flex items-center justify-center gap-1.5">
-            <span>💖</span> <span>+15 Girls Taps</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 3. TikTok Gifts Deck (Target Champion Selector + Power Surge Gifts) -->
+      <!-- Gift Event Simulator Deck -->
       <div class="bg-white/[0.03] rounded-2xl p-3 border border-white/10 flex flex-col gap-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">3. TikTok Live Gifts</span>
-          
-          <!-- Target Team Toggle Pill -->
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Gift / Surge Event Buttons</span>
+
           <div class="flex items-center bg-slate-950 p-0.5 rounded-xl border border-white/15 text-[11px] font-black">
             <button id="target-boys-btn" onclick="setGiftTarget('boys')" class="px-2.5 py-1 rounded-lg bg-[#00f0ff] text-slate-950 transition-all">
               👦 BOY CHAMP
@@ -512,9 +504,7 @@
           </div>
         </div>
 
-        <!-- 4 Gift Power Tiers -->
         <div class="grid grid-cols-2 gap-2">
-          <!-- Rose (1 coin) -->
           <button onclick="triggerGift('rose')" class="sim-btn p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 flex items-center gap-2.5 text-left">
             <span class="text-2xl">🌹</span>
             <div>
@@ -523,7 +513,6 @@
             </div>
           </button>
 
-          <!-- Finger Heart (5 coins) -->
           <button onclick="triggerGift('gg')" class="sim-btn p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 flex items-center gap-2.5 text-left">
             <span class="text-2xl">🫶</span>
             <div>
@@ -532,7 +521,6 @@
             </div>
           </button>
 
-          <!-- Doughnut (30 coins) -->
           <button onclick="triggerGift('doughnut')" class="sim-btn p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-amber-400/35 flex items-center gap-2.5 text-left">
             <span class="text-2xl">🍩</span>
             <div>
@@ -541,7 +529,6 @@
             </div>
           </button>
 
-          <!-- Galaxy (1,000+ coins) -->
           <button onclick="triggerGift('galaxy')" class="sim-btn p-2.5 rounded-xl bg-gradient-to-r from-purple-600/35 via-pink-600/35 to-amber-500/35 hover:brightness-110 border border-amber-300/60 flex items-center gap-2.5 text-left shadow-lg shadow-purple-500/15">
             <span class="text-2xl">🌌</span>
             <div>
@@ -551,7 +538,6 @@
           </button>
         </div>
 
-        <!-- Quick Side-by-Side Ultimate Clash Buttons -->
         <div class="grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
           <button onclick="triggerGift('galaxy', 'boys', 'CyanKing_99')" class="sim-btn py-1.5 px-2.5 rounded-xl bg-[#00f0ff]/15 hover:bg-[#00f0ff]/25 border border-[#00f0ff]/40 text-[11px] font-black text-[#00f0ff]">
             ⚡ Boys Galaxy Surge
@@ -566,7 +552,7 @@
   </div>
 
   <!-- =========================================================
-       GAME ENGINE: TWO OPPOSING CHAMPIONS, ?OBS=1 & LIVE BRIDGE
+       GAME ENGINE & TWO-WAY MULTI-CHANNEL OBS SYNCHRONIZATION
   ========================================================= -->
   <script>
     /**
@@ -576,63 +562,6 @@
     const IS_OBS_URL_MODE = urlParams.get('obs') === '1' || urlParams.get('obs') === 'true';
     const IS_CHROMA_URL_MODE = urlParams.get('chroma') === '1' || urlParams.get('chroma') === 'true';
     const CUSTOM_WS_PARAM = urlParams.get('ws');
-
-    /**
-     * CROSS-TAB SYNC CHANNEL (Mirrors actions between Browser Control Tab & OBS View)
-     */
-    const syncChannel = typeof BroadcastChannel !== 'undefined'
-      ? new BroadcastChannel('tiktok_boys_vs_girls_sync_v1')
-      : null;
-
-    function broadcastAction(action, payload = {}) {
-      const msg = {
-        source: 'bvg_controller',
-        ts: Date.now(),
-        action,
-        payload
-      };
-      if (syncChannel) {
-        try { syncChannel.postMessage(msg); } catch (e) {}
-      }
-      try {
-        localStorage.setItem('bvg_last_action', JSON.stringify(msg));
-      } catch (e) {}
-    }
-
-    function applyRemoteSyncMessage(msg) {
-      if (!msg || !msg.action) return;
-      const p = msg.payload || {};
-      if (msg.action === 'chat') {
-        handleViewerChat(p.user, p.text, true);
-      } else if (msg.action === 'tap') {
-        triggerTapBurst(p.team, p.count, p.user, true);
-      } else if (msg.action === 'gift') {
-        triggerGift(p.giftType, p.team, p.sender, true);
-      } else if (msg.action === 'real_gift') {
-        handleRealTikTokGift(p.sender, p.giftName, p.diamondCount, p.count, true);
-      } else if (msg.action === 'reset') {
-        resetMatch(true);
-      } else if (msg.action === 'autobot') {
-        setAutoBotState(p.enabled, true);
-      } else if (msg.action === 'intensity') {
-        state.botIntervalMs = p.intervalMs;
-        startBotLoop();
-      } else if (msg.action === 'chroma') {
-        setChromaState(p.enabled, true);
-      }
-    }
-
-    if (syncChannel) {
-      syncChannel.onmessage = (e) => applyRemoteSyncMessage(e.data);
-    }
-
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'bvg_last_action' && e.newValue) {
-        try {
-          applyRemoteSyncMessage(JSON.parse(e.newValue));
-        } catch (err) {}
-      }
-    });
 
     /**
      * WEB AUDIO API ARCADE SOUND SYNTHESIZER
@@ -755,7 +684,7 @@
     const sfx = new SoundEngine();
 
     /**
-     * SIMULATED TIKTOK USERNAMES BY TEAM
+     * BOT USERNAMES BY TEAM
      */
     const BOYS_BOT_NAMES = [
       'alex_king', 'kai_gamer', 'draco_99', 'zack_attack', 'leo_boss',
@@ -770,7 +699,7 @@
     ];
 
     /**
-     * GAME STATE
+     * CORE GAME STATE
      */
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -782,6 +711,10 @@
       roundTimer: 90,
       boysWins: 0,
       girlsWins: 0,
+      boysPushes: 0,
+      girlsPushes: 0,
+      hype: 20,
+      combo: 1,
       wallNorm: 0.5,
       wallVelocity: 0,
       topGoalNorm: 0.17,
@@ -826,15 +759,222 @@
     };
 
     /**
-     * REAL TIKTOK LIVE CONNECTION ENGINE (WEBSOCKET + POSTMESSAGE + GLOBAL API)
+     * TWO-WAY SYNCHRONIZATION ENGINE:
+     * BroadcastChannel ('bvg_sync_v1') + localStorage ('bvg_sync_cmd') + window.postMessage
+     */
+    const CLIENT_ID = `bvg_${Math.random().toString(36).slice(2, 9)}`;
+    const SYNC_CHANNEL_NAME = 'bvg_sync_v1';
+    const SYNC_STORAGE_KEY = 'bvg_sync_cmd';
+    const SYNC_STATE_KEY = 'bvg_sync_state';
+    const seenMessageIds = new Set();
+
+    const syncChannel = typeof BroadcastChannel !== 'undefined'
+      ? new BroadcastChannel(SYNC_CHANNEL_NAME)
+      : null;
+
+    function markSeenMessage(msgId) {
+      if (!msgId) return false;
+      if (seenMessageIds.has(msgId)) return true;
+      seenMessageIds.add(msgId);
+      if (seenMessageIds.size > 400) {
+        const first = seenMessageIds.values().next().value;
+        seenMessageIds.delete(first);
+      }
+      return false;
+    }
+
+    function sendSyncCommand(action, payload = {}, targetMode = 'all') {
+      const envelope = {
+        id: `${CLIENT_ID}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        senderId: CLIENT_ID,
+        role: IS_OBS_URL_MODE ? 'obs' : 'controller',
+        targetMode,
+        ts: Date.now(),
+        action,
+        payload
+      };
+
+      markSeenMessage(envelope.id);
+
+      if (syncChannel) {
+        try { syncChannel.postMessage(envelope); } catch (e) {}
+      }
+
+      try {
+        localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(envelope));
+      } catch (e) {}
+
+      if (window.opener && !window.opener.closed) {
+        try { window.opener.postMessage({ __bvgSync: true, envelope }, '*'); } catch (e) {}
+      }
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ __bvgSync: true, envelope }, '*'); } catch (e) {}
+      }
+    }
+
+    function serializeLiveState() {
+      const supportersList = Array.from(state.supporters.values()).map((s) => ({
+        username: s.username,
+        team: s.team,
+        score: s.score,
+        anchorX: s.anchorX,
+        anchorY: s.anchorY
+      }));
+      return {
+        round: state.round,
+        roundTimer: state.roundTimer,
+        boysWins: state.boysWins,
+        girlsWins: state.girlsWins,
+        boysPushes: state.boysPushes,
+        girlsPushes: state.girlsPushes,
+        hype: state.hype,
+        combo: state.combo,
+        wallNorm: state.wallNorm,
+        wallVelocity: state.wallVelocity,
+        autoBot: state.autoBot,
+        botIntervalMs: state.botIntervalMs,
+        chromaMode: state.chromaMode,
+        giftTargetTeam: state.giftTargetTeam,
+        boysPower: state.champions.boys.power,
+        girlsPower: state.champions.girls.power,
+        boysAura: state.champions.boys.auraTimer,
+        girlsAura: state.champions.girls.auraTimer,
+        boysMech: state.champions.boys.mechTimer,
+        girlsMech: state.champions.girls.mechTimer,
+        supporters: supportersList
+      };
+    }
+
+    function applyStateSnapshot(snap) {
+      if (!snap || typeof snap !== 'object') return;
+      state.round = Number(snap.round) || 1;
+      state.roundTimer = Number.isFinite(Number(snap.roundTimer)) ? Number(snap.roundTimer) : 90;
+      state.boysWins = Number(snap.boysWins) || 0;
+      state.girlsWins = Number(snap.girlsWins) || 0;
+      state.boysPushes = Number(snap.boysPushes) || 0;
+      state.girlsPushes = Number(snap.girlsPushes) || 0;
+      state.hype = Number.isFinite(Number(snap.hype)) ? Number(snap.hype) : 20;
+      state.combo = Math.max(1, Number(snap.combo) || 1);
+      if (typeof snap.wallNorm === 'number') {
+        state.wallNorm = Math.max(state.topGoalNorm, Math.min(state.bottomGoalNorm, snap.wallNorm));
+      }
+      if (typeof snap.wallVelocity === 'number') {
+        state.wallVelocity = snap.wallVelocity;
+      }
+      if (typeof snap.boysPower === 'number') state.champions.boys.power = snap.boysPower;
+      if (typeof snap.girlsPower === 'number') state.champions.girls.power = snap.girlsPower;
+      if (typeof snap.boysAura === 'number') state.champions.boys.auraTimer = snap.boysAura;
+      if (typeof snap.girlsAura === 'number') state.champions.girls.auraTimer = snap.girlsAura;
+      if (typeof snap.boysMech === 'number') state.champions.boys.mechTimer = snap.boysMech;
+      if (typeof snap.girlsMech === 'number') state.champions.girls.mechTimer = snap.girlsMech;
+
+      if (Array.isArray(snap.supporters)) {
+        snap.supporters.forEach((item) => {
+          if (!item || !item.username) return;
+          const existing = state.supporters.get(item.username);
+          if (existing) {
+            existing.team = item.team;
+            existing.score = Math.max(existing.score, Number(item.score) || 0);
+            existing.lastActive = performance.now();
+          } else {
+            const d = getOrCreateSupporter(item.username, item.team);
+            d.score = Number(item.score) || 0;
+            if (typeof item.anchorX === 'number') d.anchorX = item.anchorX;
+            if (typeof item.anchorY === 'number') d.anchorY = item.anchorY;
+          }
+        });
+      }
+
+      if (typeof snap.chromaMode === 'boolean') {
+        setChromaState(snap.chromaMode, false, true);
+      }
+      if (!IS_OBS_URL_MODE && typeof snap.autoBot === 'boolean') {
+        setAutoBotState(snap.autoBot, false, true);
+      }
+
+      updateHUD();
+    }
+
+    function forceSyncStateToOBS() {
+      const snapshot = serializeLiveState();
+      try {
+        localStorage.setItem(SYNC_STATE_KEY, JSON.stringify({ ts: Date.now(), senderId: CLIENT_ID, snapshot }));
+      } catch (e) {}
+      sendSyncCommand('state_sync', { snapshot }, 'obs');
+    }
+
+    function handleIncomingSyncEnvelope(envelope) {
+      if (!envelope || !envelope.id || envelope.senderId === CLIENT_ID) return;
+      if (markSeenMessage(envelope.id)) return;
+      if (envelope.targetMode === 'obs' && !IS_OBS_URL_MODE) return;
+
+      const { action, payload = {} } = envelope;
+
+      if (action === 'request_state' && !IS_OBS_URL_MODE) {
+        forceSyncStateToOBS();
+        return;
+      }
+
+      if (action === 'state_sync' && IS_OBS_URL_MODE) {
+        applyStateSnapshot(payload.snapshot);
+        return;
+      }
+
+      if (action === 'chat') {
+        handleViewerChat(payload.user, payload.text, false, true);
+      } else if (action === 'push') {
+        triggerPushBurst(payload.team, payload.amount, payload.user, false, true);
+      } else if (action === 'tap') {
+        triggerTapBurst(payload.team, payload.count, payload.user, false, true);
+      } else if (action === 'gift') {
+        triggerGift(payload.giftType, payload.team, payload.sender, false, true);
+      } else if (action === 'real_gift') {
+        handleRealTikTokGift(payload.sender, payload.giftName, payload.diamondCount, payload.count, false, true);
+      } else if (action === 'reset') {
+        resetBattle(false, true);
+      } else if (action === 'autobot') {
+        setAutoBotState(Boolean(payload.enabled), false, true);
+      } else if (action === 'intensity') {
+        state.botIntervalMs = Number(payload.intervalMs) || 650;
+        startBotLoop();
+      } else if (action === 'chroma') {
+        setChromaState(Boolean(payload.enabled), false, true);
+      }
+    }
+
+    if (syncChannel) {
+      syncChannel.onmessage = (event) => handleIncomingSyncEnvelope(event.data);
+    }
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === SYNC_STORAGE_KEY && event.newValue) {
+        try {
+          handleIncomingSyncEnvelope(JSON.parse(event.newValue));
+        } catch (err) {}
+      } else if (event.key === SYNC_STATE_KEY && event.newValue && IS_OBS_URL_MODE) {
+        try {
+          const parsed = JSON.parse(event.newValue);
+          if (parsed && parsed.senderId !== CLIENT_ID && parsed.snapshot) {
+            applyStateSnapshot(parsed.snapshot);
+          }
+        } catch (err) {}
+      }
+    });
+
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.__bvgSync && event.data.envelope) {
+        handleIncomingSyncEnvelope(event.data.envelope);
+      }
+    });
+
+    /**
+     * TIKTOK LIVE / WEBSOCKET BRIDGE
      */
     const liveBridge = {
       ws: null,
       status: 'disconnected',
-      method: 'tikfinity',
       reconnectTimer: null,
-      manualDisconnect: false,
-      eventsReceived: 0
+      manualDisconnect: false
     };
 
     function getComputedObsUrl(withChroma = false) {
@@ -847,56 +987,44 @@
       const input = document.getElementById('obs-url-display');
       if (input) input.value = targetUrl;
 
-      const temp = document.createElement('textarea');
-      temp.value = targetUrl;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
+      let copied = false;
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = targetUrl;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(temp);
+      } catch (e) {
+        copied = false;
+      }
 
       const btn = document.getElementById(withChroma ? 'btn-copy-obs-chroma-url' : 'btn-copy-obs-url');
-      const orig = btn.textContent;
-      btn.textContent = '✅ Copied!';
-      setTimeout(() => { btn.textContent = orig; }, 2200);
+      const feedback = document.getElementById('copy-feedback-banner');
+      const origText = btn ? btn.textContent : '';
+
+      if (btn) {
+        btn.textContent = copied ? '✅ Copied!' : '📋 Selected';
+        setTimeout(() => { btn.textContent = origText; }, 2200);
+      }
+
+      if (feedback) {
+        feedback.textContent = copied
+          ? `Copied OBS Browser Source URL: ${targetUrl}`
+          : `Select & copy OBS URL: ${targetUrl}`;
+        feedback.classList.remove('hidden');
+        setTimeout(() => feedback.classList.add('hidden'), 4500);
+      }
     }
 
     function toggleBridgeDrawer() {
       const drawer = document.getElementById('bridge-settings-drawer');
       const btn = document.getElementById('btn-toggle-bridge-drawer');
       const isHidden = drawer.classList.toggle('hidden');
-      btn.textContent = isHidden ? 'Show Settings ▼' : 'Hide Settings ▲';
-    }
-
-    function selectBridgeMethod(method) {
-      liveBridge.method = method;
-      const tabs = ['tikfinity', 'relay', 'api'];
-      tabs.forEach((t) => {
-        const el = document.getElementById(`tab-method-${t}`);
-        if (t === method) {
-          el.className = 'py-1.5 px-2 rounded-lg bg-[#00f0ff] text-slate-950 transition-all';
-        } else {
-          el.className = 'py-1.5 px-2 rounded-lg text-slate-400 hover:text-white transition-all';
-        }
-      });
-
-      const wsFields = document.getElementById('bridge-ws-fields');
-      const apiFields = document.getElementById('bridge-api-fields');
-      const urlInput = document.getElementById('ws-url-input');
-
-      if (method === 'api') {
-        wsFields.classList.add('hidden');
-        apiFields.classList.remove('hidden');
-        apiFields.classList.add('flex');
-      } else {
-        wsFields.classList.remove('hidden');
-        apiFields.classList.add('hidden');
-        apiFields.classList.remove('flex');
-        if (method === 'tikfinity' && urlInput.value.includes('8081')) {
-          urlInput.value = 'ws://localhost:21213/';
-        } else if (method === 'relay' && urlInput.value.includes('21213')) {
-          urlInput.value = 'ws://localhost:8081/';
-        }
-      }
+      btn.textContent = isHidden ? 'Show Drawer ▼' : 'Hide Drawer ▲';
     }
 
     function updateBridgeStatusUI(status, detailText = null) {
@@ -909,17 +1037,17 @@
       if (status === 'connected') {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span><span>LIVE CONNECTED</span>`;
-        btn.textContent = '⏹ Disconnect Live';
+        btn.textContent = '⏹ Disconnect WS';
         btn.className = 'sim-btn flex-1 py-2 px-3 rounded-xl font-black text-xs uppercase tracking-wider bg-rose-500/25 hover:bg-rose-500/35 text-rose-200 border border-rose-500/40';
       } else if (status === 'connecting') {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/40';
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span><span>CONNECTING...</span>`;
-        btn.textContent = '✕ Cancel Connection';
+        btn.textContent = '↻ Retry Connect';
         btn.className = 'sim-btn flex-1 py-2 px-3 rounded-xl font-black text-xs uppercase tracking-wider bg-amber-500/25 text-amber-200 border border-amber-400/40';
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/35';
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span><span>DISCONNECTED</span>`;
-        btn.textContent = '⚡ Connect to TikTok Live';
+        btn.textContent = '⚡ Connect / Reconnect WS';
         btn.className = 'sim-btn flex-1 py-2 px-3 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-[#00f0ff] to-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20';
       }
 
@@ -929,7 +1057,7 @@
     }
 
     function toggleTikTokConnection() {
-      if (liveBridge.status === 'connected' || liveBridge.status === 'connecting') {
+      if (liveBridge.status === 'connected') {
         liveBridge.manualDisconnect = true;
         if (liveBridge.reconnectTimer) {
           clearTimeout(liveBridge.reconnectTimer);
@@ -939,7 +1067,7 @@
           liveBridge.ws.close();
           liveBridge.ws = null;
         }
-        updateBridgeStatusUI('disconnected', 'Disconnected from TikTok Live bridge.');
+        updateBridgeStatusUI('disconnected', 'Disconnected from WebSocket bridge.');
       } else {
         liveBridge.manualDisconnect = false;
         connectTikTokWebSocket();
@@ -950,6 +1078,10 @@
       if (liveBridge.reconnectTimer) {
         clearTimeout(liveBridge.reconnectTimer);
         liveBridge.reconnectTimer = null;
+      }
+      if (liveBridge.ws) {
+        try { liveBridge.ws.close(); } catch (e) {}
+        liveBridge.ws = null;
       }
 
       const inputEl = document.getElementById('ws-url-input');
@@ -971,13 +1103,14 @@
         ws.onopen = () => {
           updateBridgeStatusUI(
             'connected',
-            `Connected to <span class="font-mono text-emerald-300">${escapeHTML(rawUrl)}</span>! Listening for live chat, gifts, likes & follows.`
+            `Connected to <span class="font-mono text-emerald-300">${escapeHTML(rawUrl)}</span>.`
           );
-          addChatBubble('SYSTEM', '🔗 Connected to Real TikTok Live Stream!', null, true);
-
-          const pauseChk = document.getElementById('chk-pause-bots-live');
-          if ((!pauseChk || pauseChk.checked) && state.autoBot) {
-            setAutoBotState(false, false);
+          if (!IS_OBS_URL_MODE) {
+            addChatBubble('SYSTEM', '🔗 Connected to Live WebSocket Bridge!', null, true);
+            const pauseChk = document.getElementById('chk-pause-bots-live');
+            if ((!pauseChk || pauseChk.checked) && state.autoBot) {
+              setAutoBotState(false, true, false);
+            }
           }
         };
 
@@ -991,7 +1124,7 @@
         ws.onerror = () => {
           updateBridgeStatusUI(
             'disconnected',
-            `Connection error on <span class="font-mono text-rose-300">${escapeHTML(rawUrl)}</span>. Make sure TikFinity/IndoFinity or your Node relay is running.`
+            `Could not reach <span class="font-mono text-rose-300">${escapeHTML(rawUrl)}</span>. Controller buttons &amp; simulator still sync to OBS.`
           );
         };
 
@@ -1001,89 +1134,41 @@
             const autoChk = document.getElementById('chk-auto-reconnect');
             const shouldReconnect = autoChk ? autoChk.checked : true;
             if (shouldReconnect) {
-              updateBridgeStatusUI('connecting', 'Connection lost. Auto-reconnecting in 3s...');
-              liveBridge.reconnectTimer = setTimeout(() => connectTikTokWebSocket(overrideUrl), 3000);
+              updateBridgeStatusUI('connecting', 'Bridge offline. Retrying in 4s...');
+              liveBridge.reconnectTimer = setTimeout(() => connectTikTokWebSocket(overrideUrl), 4000);
             } else {
-              updateBridgeStatusUI('disconnected', 'WebSocket connection closed.');
+              updateBridgeStatusUI('disconnected', 'WebSocket disconnected.');
             }
           }
         };
       } catch (err) {
-        updateBridgeStatusUI('disconnected', `Invalid WebSocket URL: ${escapeHTML(err.message)}`);
+        updateBridgeStatusUI('disconnected', `Invalid URL: ${escapeHTML(err.message)}`);
       }
     }
 
-    /**
-     * UNIFIED TIKTOK EVENT NORMALIZER & ROUTER
-     */
     function routeIncomingTikTokPacket(packet) {
       if (!packet) return;
-
       const eventType = (packet.event || packet.type || '').toLowerCase();
       const data = packet.data && typeof packet.data === 'object' ? packet.data : packet;
-
       if (!eventType) return;
-      liveBridge.eventsReceived += 1;
 
       const user = (data.uniqueId || data.nickname || data.username || 'TikTokUser').trim().slice(0, 15);
 
       if (eventType === 'chat' || eventType === 'comment') {
         const comment = String(data.comment || data.message || data.text || '').trim();
-        if (comment) {
-          handleViewerChat(user, comment, false);
-        }
+        if (comment) handleViewerChat(user, comment, true, false);
       } else if (eventType === 'gift') {
         const giftName = String(data.giftName || data.name || 'Gift');
         const diamonds = Number(data.diamondCount || data.diamonds || data.coins || 1);
         const repeatCount = Math.max(1, Number(data.repeatCount || data.count || 1));
-        const isStreakable = data.giftType === 1;
-        const repeatEnd = data.repeatEnd === true;
-
-        const streakKey = `${user}_${data.giftId || giftName}`;
-        const prevCount = state.processedGiftStreaks.get(streakKey) || 0;
-
-        let deltaCount = repeatCount;
-        if (isStreakable) {
-          if (repeatCount > prevCount) {
-            deltaCount = repeatCount - prevCount;
-            state.processedGiftStreaks.set(streakKey, repeatCount);
-          } else if (repeatEnd) {
-            state.processedGiftStreaks.delete(streakKey);
-            return;
-          }
-          if (repeatEnd) {
-            state.processedGiftStreaks.delete(streakKey);
-          }
-        }
-
-        handleRealTikTokGift(user, giftName, diamonds, deltaCount, false);
+        handleRealTikTokGift(user, giftName, diamonds, repeatCount, true, false);
       } else if (eventType === 'like') {
         const likeCount = Math.max(1, Math.min(50, Number(data.likeCount || data.count || 1)));
         const team = resolveViewerTeam(user, null);
-        triggerTapBurst(team, likeCount, user, false);
+        triggerTapBurst(team, likeCount, user, true, false);
       } else if (eventType === 'follow') {
         const team = resolveViewerTeam(user, null);
-        const drone = getOrCreateSupporter(user, team);
-        drone.score += 55;
-        state.champions[team].auraTimer = Math.max(state.champions[team].auraTimer, 6.0);
-        launchEnergyOrb(drone, team, 55, 'medium', `➕ FOLLOW +55!`);
-        showGiftBanner(
-          user,
-          `➕ NEW FOLLOWER → ${team.toUpperCase()}`,
-          '+55 Power Orb & Champion Aura!',
-          team === 'boys' ? 'from-cyan-600/95 to-blue-600/95' : 'from-pink-600/95 to-rose-600/95'
-        );
-        addChatBubble(user, `followed the host! (+55 ${team.toUpperCase()})`, team, true);
-        sfx.playPowerSlam(2);
-        updateHUD();
-      } else if (eventType === 'share') {
-        const team = resolveViewerTeam(user, null);
-        const drone = getOrCreateSupporter(user, team);
-        drone.score += 45;
-        launchEnergyOrb(drone, team, 45, 'medium', `🔁 SHARE +45!`);
-        addChatBubble(user, `shared the LIVE! (+45 ${team.toUpperCase()})`, team, true);
-        sfx.playPowerSlam(1);
-        updateHUD();
+        triggerPushBurst(team, 55, `${user}_follow`, true, false);
       }
     }
 
@@ -1094,23 +1179,14 @@
       let themeTeam = null;
       if (giftName) {
         const g = giftName.toLowerCase();
-        if (
-          g.includes('gg') || g.includes('controller') || g.includes('game') ||
-          g.includes('weight') || g.includes('dumbbell') || g.includes('football') ||
-          g.includes('soccer') || g.includes('cap') || g.includes('lion') || g.includes('dragon')
-        ) {
+        if (g.includes('gg') || g.includes('game') || g.includes('boy') || g.includes('lion')) {
           themeTeam = 'boys';
-        } else if (
-          g.includes('rose') || g.includes('heart') || g.includes('ice cream') ||
-          g.includes('icecream') || g.includes('perfume') || g.includes('crown') ||
-          g.includes('kiss') || g.includes('butterfly') || g.includes('unicorn')
-        ) {
+        } else if (g.includes('rose') || g.includes('heart') || g.includes('girl') || g.includes('crown')) {
           themeTeam = 'girls';
         }
       }
 
       if (mode === 'theme_only' && themeTeam) return themeTeam;
-
       if (mode === 'smart') {
         if (savedTeam) return savedTeam;
         if (themeTeam) {
@@ -1118,11 +1194,10 @@
           return themeTeam;
         }
       }
-
       return state.wallNorm >= 0.5 ? 'girls' : 'boys';
     }
 
-    function handleRealTikTokGift(sender, giftName, diamondCount, count = 1, fromSync = false) {
+    function handleRealTikTokGift(sender, giftName, diamondCount, count = 1, shouldBroadcast = true, fromSync = false) {
       const cleanSender = (sender || 'VIP_Gifter').trim().slice(0, 15);
       const team = resolveViewerTeam(cleanSender, giftName);
       const totalDiamonds = Math.max(1, diamondCount * count);
@@ -1150,99 +1225,44 @@
 
       const drone = getOrCreateSupporter(cleanSender, team);
       drone.score += forcePoints;
+      if (team === 'boys') state.boysPushes += 1;
+      else state.girlsPushes += 1;
+      bumpHypeAndCombo(tier === 'mech' ? 25 : 10);
 
       const champ = state.champions[team];
       champ.auraTimer = Math.max(champ.auraTimer, tier === 'mech' ? 14.0 : tier === 'heavy' ? 7.0 : 3.5);
-      if (tier === 'mech') {
-        champ.mechTimer = 14.0;
-      }
+      if (tier === 'mech') champ.mechTimer = 14.0;
 
-      const countLabel = count > 1 ? ` x${count}` : '';
-      launchEnergyOrb(
-        drone,
-        team,
-        forcePoints,
-        tier,
-        `🎁 ${giftName}${countLabel} +${forcePoints.toLocaleString()}!`
-      );
-
+      launchEnergyOrb(drone, team, forcePoints, tier, `🎁 ${giftName} +${forcePoints.toLocaleString()}!`);
       showGiftBanner(
         cleanSender,
-        `🎁 ${giftName}${countLabel} (${totalDiamonds}💎) → ${teamBadge}`,
-        tier === 'mech'
-          ? `HOLO-MECH SUMMON +${forcePoints.toLocaleString()} SLAM!`
-          : tier === 'heavy'
-          ? `SUPER AURA POWER SLAM +${forcePoints.toLocaleString()}!`
-          : `+${forcePoints.toLocaleString()} Energy Surge!`,
+        `🎁 ${giftName} (${totalDiamonds}💎) → ${teamBadge}`,
+        tier === 'mech' ? `HOLO-MECH SUMMON +${forcePoints.toLocaleString()} SLAM!` : `+${forcePoints.toLocaleString()} Surge!`,
         gradient
       );
-
-      addChatBubble(cleanSender, `sent ${giftName}${countLabel} (${totalDiamonds}💎) for ${teamBadge}!`, team, true);
+      addChatBubble(cleanSender, `sent ${giftName} for ${teamBadge}!`, team, true);
       sfx.playPowerSlam(chimeTier);
       updateHUD();
 
-      if (!fromSync) {
-        broadcastAction('real_gift', { sender: cleanSender, giftName, diamondCount, count });
+      if (shouldBroadcast && !fromSync) {
+        sendSyncCommand('real_gift', { sender: cleanSender, giftName, diamondCount, count });
       }
-    }
-
-    function copyNodeRelayScript() {
-      const scriptText = `// Save as relay.js | Run: npm install tiktok-live-connector ws && node relay.js your_tiktok_username
-const { WebcastPushConnection } = require('tiktok-live-connector');
-const { WebSocketServer } = require('ws');
-
-const username = process.argv[2] || 'your_tiktok_username';
-const wss = new WebSocketServer({ port: 8081 });
-const tiktok = new WebcastPushConnection(username);
-
-function broadcast(event, data) {
-  const msg = JSON.stringify({ event, data });
-  wss.clients.forEach(c => c.readyState === 1 && c.send(msg));
-}
-
-['chat', 'gift', 'like', 'follow', 'share'].forEach(ev => {
-  tiktok.on(ev, data => broadcast(ev, data));
-});
-
-tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://localhost:8081'));`;
-
-      const textarea = document.createElement('textarea');
-      textarea.value = scriptText;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-
-      const btn = document.getElementById('btn-copy-relay');
-      const orig = btn.textContent;
-      btn.textContent = '✅ Copied!';
-      updateBridgeStatusUI(
-        liveBridge.status,
-        'Copied Node.js relay script! Run <code class="text-amber-300">npm i tiktok-live-connector ws && node relay.js @user</code> and connect to <code class="text-cyan-300">ws://localhost:8081/</code>.'
-      );
-      setTimeout(() => {
-        btn.textContent = orig;
-      }, 2500);
     }
 
     window.tiktokEvent = function (type, payload) {
       routeIncomingTikTokPacket({ event: type, data: payload });
     };
 
-    window.addEventListener('message', (e) => {
-      if (e.data && (e.data.event || e.data.type)) {
-        routeIncomingTikTokPacket(e.data);
-      }
-    });
-
     /**
-     * HIGH-DPI RESPONSIVE CANVAS SIZING
+     * RESPONSIVE CANVAS SIZING
      */
     function resizeCanvas() {
       const stage = document.getElementById('stream-stage');
+      if (!stage) return;
       const rect = stage.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (rect.width <= 0 || rect.height <= 0) return;
 
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1254,7 +1274,7 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
     window.addEventListener('resize', resizeCanvas);
 
     /**
-     * FLOATING HOLOGRAPHIC SUPPORTER DRONE MANAGEMENT
+     * SUPPORTER DRONES & ENERGY ORBS
      */
     function getOrCreateSupporter(username, team) {
       const clean = (username || 'Viewer').trim().slice(0, 15);
@@ -1309,9 +1329,11 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
         : 0.64 + Math.random() * 0.14;
     }
 
-    /**
-     * ENERGY ORB & POWER TRANSFER SYSTEM
-     */
+    function bumpHypeAndCombo(hypeGain = 4) {
+      state.hype = Math.min(100, state.hype + hypeGain);
+      state.combo = Math.min(25, state.combo + 1);
+    }
+
     function launchEnergyOrb(drone, team, powerAmount, tier = 'normal', labelText = null) {
       drone.beamTimer = 0.35;
       const wallY = state.wallNorm * state.height;
@@ -1346,11 +1368,11 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       const champX = state.width * 0.5;
 
       const dir = team === 'boys' ? 1 : -1;
-      const impulse = (powerAmount / 9200) * dir;
+      const impulse = (powerAmount / 7600) * dir;
       state.wallVelocity += impulse;
       state.wallNorm = Math.max(
         state.topGoalNorm,
-        Math.min(state.bottomGoalNorm, state.wallNorm + impulse * 0.16)
+        Math.min(state.bottomGoalNorm, state.wallNorm + impulse * 0.22)
       );
 
       if (tier === 'mech') {
@@ -1403,11 +1425,11 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
     }
 
     /**
-     * TIKTOK LIVE INTERACTION HANDLERS
+     * ACTION HANDLERS (CHAT, PUSH BURST, TAP BURST, GIFT)
      */
-    function handleViewerChat(username, rawMessage, fromSync = false) {
+    function handleViewerChat(username, rawMessage, shouldBroadcast = true, fromSync = false) {
       const cleanUser = (username || 'Viewer').trim().slice(0, 15);
-      const msg = rawMessage.trim();
+      const msg = String(rawMessage || '').trim();
       const lower = msg.toLowerCase();
 
       let team = null;
@@ -1423,9 +1445,8 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
         team = 'girls';
       } else {
         const remembered = state.viewerTeams.get(cleanUser);
-        if (remembered) {
-          team = remembered;
-        } else {
+        if (remembered) team = remembered;
+        else {
           const existing = state.supporters.get(cleanUser);
           if (existing) team = existing.team;
         }
@@ -1433,38 +1454,62 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
 
       addChatBubble(cleanUser, msg, team);
 
-      if (!fromSync) {
-        broadcastAction('chat', { user: cleanUser, text: msg });
+      if (shouldBroadcast && !fromSync) {
+        sendSyncCommand('chat', { user: cleanUser, text: msg });
       }
 
       if (!team) return;
 
       state.viewerTeams.set(cleanUser, team);
       const drone = getOrCreateSupporter(cleanUser, team);
-      const pushValue = 16;
+      const pushValue = 22;
       drone.score += pushValue;
+      if (team === 'boys') state.boysPushes += 1;
+      else state.girlsPushes += 1;
+      bumpHypeAndCombo(3);
 
       launchEnergyOrb(drone, team, pushValue, 'normal', `+${pushValue}`);
       updateHUD();
     }
 
-    function triggerTapBurst(team, count = 15, customUser = null, fromSync = false) {
+    function triggerPushBurst(team, amount = 65, customUser = null, shouldBroadcast = true, fromSync = false) {
+      const userInput = document.getElementById('custom-username');
+      const user = (customUser || (userInput ? userInput.value : '') || (team === 'boys' ? 'BoyPush' : 'GirlPush')).trim().slice(0, 15);
+      const drone = getOrCreateSupporter(user, team);
+
+      drone.score += amount;
+      if (team === 'boys') state.boysPushes += 1;
+      else state.girlsPushes += 1;
+      bumpHypeAndCombo(6);
+
+      launchEnergyOrb(drone, team, amount, 'medium', `⚡ +${amount} PUSH!`);
+      updateHUD();
+
+      if (shouldBroadcast && !fromSync) {
+        sendSyncCommand('push', { team, amount, user });
+      }
+    }
+
+    function triggerTapBurst(team, count = 15, customUser = null, shouldBroadcast = true, fromSync = false) {
       const userInput = document.getElementById('custom-username');
       const user = (customUser || (userInput ? userInput.value : '') || 'Tapper').trim().slice(0, 15);
       const drone = getOrCreateSupporter(user, team);
 
       const totalForce = count * 2;
       drone.score += totalForce;
+      if (team === 'boys') state.boysPushes += 1;
+      else state.girlsPushes += 1;
+      bumpHypeAndCombo(4);
 
       launchEnergyOrb(drone, team, totalForce, count >= 15 ? 'medium' : 'normal', `❤️ +${totalForce}`);
       updateHUD();
 
-      if (!fromSync) {
-        broadcastAction('tap', { team, count, user });
+      if (shouldBroadcast && !fromSync) {
+        sendSyncCommand('tap', { team, count, user });
       }
     }
 
-    function triggerGift(giftType, explicitTeam = null, explicitSender = null, fromSync = false) {
+    function triggerGift(giftType, explicitTeam = null, explicitSender = null, shouldBroadcast = true, fromSync = false) {
       const team = explicitTeam || state.giftTargetTeam;
       const userInput = document.getElementById('custom-username');
       const sender = (explicitSender || (userInput ? userInput.value : '') || 'VIP_Gifter').trim().slice(0, 15);
@@ -1476,10 +1521,13 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
 
       const drone = getOrCreateSupporter(sender, team);
       const champ = state.champions[team];
+      if (team === 'boys') state.boysPushes += 1;
+      else state.girlsPushes += 1;
 
       if (giftType === 'rose') {
         drone.score += 35;
         champ.auraTimer = Math.max(champ.auraTimer, 3.0);
+        bumpHypeAndCombo(6);
         launchEnergyOrb(drone, team, 35, 'normal', '🌹 +35 SURGE!');
         showGiftBanner(sender, `🌹 Rose → ${teamBadge}`, '+35 Energy Orb Surge!', gradient);
         addChatBubble(sender, `sent 🌹 Rose for ${teamBadge}!`, team, true);
@@ -1487,6 +1535,7 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       } else if (giftType === 'gg') {
         drone.score += 90;
         champ.auraTimer = Math.max(champ.auraTimer, 6.5);
+        bumpHypeAndCombo(10);
         launchEnergyOrb(drone, team, 90, 'medium', '🫶 AURA BOOST +90!');
         showGiftBanner(sender, `🫶 Finger Heart → ${teamBadge}`, '+90 Super Aura Boost!', gradient);
         addChatBubble(sender, `sent 🫶 Finger Heart! Champion Aura Activated!`, team, true);
@@ -1494,6 +1543,7 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       } else if (giftType === 'doughnut') {
         drone.score += 260;
         champ.auraTimer = Math.max(champ.auraTimer, 9.0);
+        bumpHypeAndCombo(15);
         launchEnergyOrb(drone, team, 260, 'heavy', '🍩 POWER SLAM +260!');
         showGiftBanner(sender, `🍩 Doughnut → ${teamBadge}`, '+260 Heavy Power Slam!', gradient);
         addChatBubble(sender, `sent 🍩 Doughnut! Heavy Power Slam!`, team, true);
@@ -1502,6 +1552,7 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
         drone.score += 1500;
         champ.auraTimer = 15.0;
         champ.mechTimer = 15.0;
+        bumpHypeAndCombo(28);
         launchEnergyOrb(drone, team, 1500, 'mech', '🌌 HOLO-MECH +1,500!!');
         showGiftBanner(sender, `🌌 GALAXY → ${teamBadge}`, 'HOLO-MECH SUMMON +1,500 SLAM!', gradient);
         addChatBubble(sender, `🌌 DROPPED A GALAXY FOR ${teamBadge}!!`, team, true);
@@ -1510,17 +1561,16 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
 
       updateHUD();
 
-      if (!fromSync) {
-        broadcastAction('gift', { giftType, team, sender });
+      if (shouldBroadcast && !fromSync) {
+        sendSyncCommand('gift', { giftType, team, sender });
       }
     }
 
     /**
-     * ROUND VICTORY, K.O. LAUNCH & RESET SEQUENCE
+     * ROUND VICTORY, K.O. & NEXT ROUND
      */
     function checkWinCondition() {
       if (state.roundOver) return;
-
       if (state.wallNorm >= state.bottomGoalNorm) {
         triggerRoundVictory('boys');
       } else if (state.wallNorm <= state.topGoalNorm) {
@@ -1534,11 +1584,8 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       state.koProgress = 0;
       state.countdownTimer = 4.2;
 
-      if (winningTeam === 'boys') {
-        state.boysWins += 1;
-      } else {
-        state.girlsWins += 1;
-      }
+      if (winningTeam === 'boys') state.boysWins += 1;
+      else state.girlsWins += 1;
 
       sfx.playVictoryFanfare();
       triggerScreenShake(20, 0.7);
@@ -1618,13 +1665,23 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
     }
 
     /**
-     * HUD & UI UPDATES
+     * HUD & BUBBLE UPDATES
      */
     function updateHUD() {
       document.getElementById('hud-round-label').textContent = `R${state.round}`;
       document.getElementById('score-boys-wins').textContent = state.boysWins;
       document.getElementById('score-girls-wins').textContent = state.girlsWins;
       document.getElementById('hud-total-players').textContent = `${state.supporters.size} Fans`;
+      document.getElementById('boys-push-count').textContent = state.boysPushes;
+      document.getElementById('girls-push-count').textContent = state.girlsPushes;
+
+      const hypeRounded = Math.round(state.hype);
+      const hypeBar = document.getElementById('hud-hype-bar');
+      if (hypeBar) hypeBar.style.width = `${Math.max(8, Math.min(100, hypeRounded))}%`;
+      const hypeText = document.getElementById('hud-hype-text');
+      if (hypeText) hypeText.textContent = `${hypeRounded}%`;
+      const comboText = document.getElementById('hud-combo-text');
+      if (comboText) comboText.textContent = `x${state.combo}`;
 
       let boysCount = 0;
       let girlsCount = 0;
@@ -1660,6 +1717,7 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
 
     function showGiftBanner(username, title, subtitle, gradientClass) {
       const container = document.getElementById('gift-alert-container');
+      if (!container) return;
       const pill = document.createElement('div');
       pill.className = `gift-banner-anim flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r ${gradientClass} border border-white/35 shadow-xl backdrop-blur-md max-w-[94%]`;
       pill.innerHTML = `
@@ -1686,6 +1744,7 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
 
     function addChatBubble(username, text, team = null, highlight = false) {
       const feed = document.getElementById('live-chat-feed');
+      if (!feed) return;
       const row = document.createElement('div');
       const nameColor =
         team === 'boys' ? 'text-[#00f0ff]' : team === 'girls' ? 'text-[#ff2a85]' : 'text-amber-300';
@@ -1703,9 +1762,6 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       }
     }
 
-    /**
-     * PARTICLE & SHAKE EFFECTS
-     */
     function spawnParticles(x, y, color, count = 10) {
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
@@ -1742,6 +1798,10 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
 
       if (state.shakeTime > 0) {
         state.shakeTime = Math.max(0, state.shakeTime - rawDt);
+      }
+
+      if (state.hype > 15) {
+        state.hype = Math.max(15, state.hype - dt * 2.2);
       }
 
       if (!state.roundOver) {
@@ -1790,23 +1850,6 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
         if (c.flashTimer > 0) c.flashTimer = Math.max(0, c.flashTimer - dt);
         if (c.auraTimer > 0) c.auraTimer = Math.max(0, c.auraTimer - dt);
         if (c.mechTimer > 0) c.mechTimer = Math.max(0, c.mechTimer - dt);
-
-        if (Math.abs(state.wallVelocity) > 0.015) {
-          const slidingBack = (team === 'boys' && state.wallVelocity < -0.015) || (team === 'girls' && state.wallVelocity > 0.015);
-          if (slidingBack && Math.random() < 0.55) {
-            const footY = team === 'boys' ? wallY - 125 : wallY + 125;
-            state.particles.push({
-              x: champX + (Math.random() - 0.5) * 65,
-              y: footY,
-              vx: (Math.random() - 0.5) * 45,
-              vy: team === 'boys' ? -30 : 30,
-              size: Math.random() * 5 + 3,
-              color: 'rgba(226, 232, 240, 0.55)',
-              alpha: 0.75,
-              decay: 1.6
-            });
-          }
-        }
       });
 
       let boysPassive = 0;
@@ -2045,9 +2088,6 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       ctx.restore();
     }
 
-    /**
-     * GIANT ANIME/CHIBI BOY CHAMPION (TOP SIDE, PUSHING DOWNWARD AGAINST WALL)
-     */
     function drawBoyChampion(cx, wallY) {
       const c = state.champions.boys;
       const isDanger = state.wallNorm < 0.28;
@@ -2065,9 +2105,7 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
         ctx.scale(scale, scale);
       }
 
-      if (c.mechTimer > 0) {
-        drawHoloMechBackdrop(true, c.strainPhase);
-      }
+      if (c.mechTimer > 0) drawHoloMechBackdrop(true, c.strainPhase);
 
       if (c.auraTimer > 0) {
         const auraPulse = 1 + Math.sin(c.strainPhase * 2) * 0.08;
@@ -2180,39 +2218,20 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       ctx.fillStyle = '#00f0ff';
       ctx.fillRect(-16, -11, 32, 3);
 
-      if (isDanger) {
-        ctx.fillStyle = '#090a12';
-        ctx.beginPath();
-        ctx.arc(-9, 3, 5, 0, Math.PI * 2);
-        ctx.arc(9, 3, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(-9, 3, 2, 0, Math.PI * 2);
-        ctx.arc(9, 3, 2, 0, Math.PI * 2);
-        ctx.fill();
+      ctx.fillStyle = c.auraTimer > 0 ? '#facc15' : '#0284c7';
+      ctx.beginPath();
+      ctx.ellipse(-9, 3, 4.5, 5.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(9, 3, 4.5, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.arc(-32, -8 + Math.sin(c.strainPhase * 2) * 4, 3.5, 0, Math.PI * 2);
-        ctx.arc(33, -4 - Math.sin(c.strainPhase * 2) * 4, 3, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillStyle = c.auraTimer > 0 ? '#facc15' : '#0284c7';
-        ctx.beginPath();
-        ctx.ellipse(-9, 3, 4.5, 5.5, 0, 0, Math.PI * 2);
-        ctx.ellipse(9, 3, 4.5, 5.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#090a12';
-        ctx.lineWidth = 2.8;
-        ctx.beginPath();
-        ctx.moveTo(-15, -3);
-        ctx.lineTo(-4, 0);
-        ctx.moveTo(15, -3);
-        ctx.lineTo(4, 0);
-        ctx.stroke();
-      }
+      ctx.strokeStyle = '#090a12';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-15, -3);
+      ctx.lineTo(-4, 0);
+      ctx.moveTo(15, -3);
+      ctx.lineTo(4, 0);
+      ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = '#090a12';
@@ -2226,12 +2245,8 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       ctx.restore();
     }
 
-    /**
-     * GIANT ANIME/CHIBI GIRL CHAMPION (BOTTOM SIDE, PUSHING UPWARD AGAINST WALL)
-     */
     function drawGirlChampion(cx, wallY) {
       const c = state.champions.girls;
-      const isDanger = state.wallNorm > 0.72;
       const isLosingKO = state.roundOver && state.koWinner === 'boys';
 
       ctx.save();
@@ -2240,15 +2255,13 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
         ctx.translate(cx, wallY + 60 + state.koProgress * 360);
         ctx.rotate(-state.koProgress * Math.PI * 3);
       } else {
-        const strainJitterX = (isDanger || Math.abs(state.wallVelocity) > 0.02) ? Math.sin(c.strainPhase * 3.5 + 1) * 2.5 : 0;
+        const strainJitterX = Math.abs(state.wallVelocity) > 0.02 ? Math.sin(c.strainPhase * 3.5 + 1) * 2.5 : 0;
         const scale = 1 + c.surgeScale + Math.sin(c.strainPhase + 1) * 0.025;
         ctx.translate(cx + strainJitterX, wallY + 10);
         ctx.scale(scale, scale);
       }
 
-      if (c.mechTimer > 0) {
-        drawHoloMechBackdrop(false, c.strainPhase);
-      }
+      if (c.mechTimer > 0) drawHoloMechBackdrop(false, c.strainPhase);
 
       if (c.auraTimer > 0) {
         const auraPulse = 1 + Math.sin(c.strainPhase * 2) * 0.08;
@@ -2379,39 +2392,20 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       ctx.fill();
       ctx.stroke();
 
-      if (isDanger) {
-        ctx.fillStyle = '#090a12';
-        ctx.beginPath();
-        ctx.arc(-9, -4, 5, 0, Math.PI * 2);
-        ctx.arc(9, -4, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(-9, -4, 2, 0, Math.PI * 2);
-        ctx.arc(9, -4, 2, 0, Math.PI * 2);
-        ctx.fill();
+      ctx.fillStyle = c.auraTimer > 0 ? '#facc15' : '#db2777';
+      ctx.beginPath();
+      ctx.ellipse(-9, -4, 4.5, 5.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(9, -4, 4.5, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.arc(-31, 6 + Math.sin(c.strainPhase * 2) * 4, 3.5, 0, Math.PI * 2);
-        ctx.arc(32, 4 - Math.sin(c.strainPhase * 2) * 4, 3, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillStyle = c.auraTimer > 0 ? '#facc15' : '#db2777';
-        ctx.beginPath();
-        ctx.ellipse(-9, -4, 4.5, 5.5, 0, 0, Math.PI * 2);
-        ctx.ellipse(9, -4, 4.5, 5.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#090a12';
-        ctx.lineWidth = 2.8;
-        ctx.beginPath();
-        ctx.moveTo(-15, 2);
-        ctx.lineTo(-4, -1);
-        ctx.moveTo(15, 2);
-        ctx.lineTo(4, -1);
-        ctx.stroke();
-      }
+      ctx.strokeStyle = '#090a12';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-15, 2);
+      ctx.lineTo(-4, -1);
+      ctx.moveTo(15, 2);
+      ctx.lineTo(4, -1);
+      ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = '#090a12';
@@ -2425,9 +2419,6 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       ctx.restore();
     }
 
-    /**
-     * GIANT HOLOGRAPHIC MECH SILHOUETTE (FROM GALAXY GIFT)
-     */
     function drawHoloMechBackdrop(isBoys, phase) {
       const dir = isBoys ? -1 : 1;
       const color = isBoys ? 'rgba(0, 240, 255, 0.28)' : 'rgba(255, 42, 133, 0.28)';
@@ -2458,9 +2449,6 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       ctx.restore();
     }
 
-    /**
-     * FLOATING HOLOGRAPHIC VIEWER SUPPORTER DRONE
-     */
     function drawSupporterDrone(s, champX, wallY) {
       const isBoys = s.team === 'boys';
       const primary = isBoys ? '#00f0ff' : '#ff2a85';
@@ -2515,9 +2503,6 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       ctx.restore();
     }
 
-    /**
-     * CENTRAL GLOWING ENERGY BATTLE WALL + PERCENTAGE TENSION BAR
-     */
     function drawBattleWall(wallY) {
       const w = state.width;
       const barH = 18;
@@ -2593,7 +2578,7 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
     }
 
     /**
-     * AUTOMATED TIKTOK BOT BATTLE LOOP
+     * AUTO-BOT LOOP
      */
     let botTimerId = null;
 
@@ -2611,18 +2596,18 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
         const roll = Math.random();
         if (roll < 0.78) {
           const cmds = isBoys ? ['1', 'boys', 'B', 'BOY CHAMP GO 💙'] : ['2', 'girls', 'G', 'GIRL CHAMP POWER 💖'];
-          handleViewerChat(botUser, cmds[Math.floor(Math.random() * cmds.length)], true);
+          handleViewerChat(botUser, cmds[Math.floor(Math.random() * cmds.length)], false, false);
         } else if (roll < 0.94) {
-          triggerTapBurst(team, 8, botUser, true);
+          triggerTapBurst(team, 8, botUser, false, false);
         } else {
           const gifts = ['rose', 'rose', 'gg', 'doughnut'];
-          triggerGift(gifts[Math.floor(Math.random() * gifts.length)], team, botUser, true);
+          triggerGift(gifts[Math.floor(Math.random() * gifts.length)], team, botUser, false, false);
         }
       }, state.botIntervalMs);
     }
 
     /**
-     * SIMULATOR CONTROL DECK HANDLERS
+     * CONTROLLER & OBS UI ACTIONS
      */
     function setGiftTarget(team) {
       state.giftTargetTeam = team;
@@ -2640,7 +2625,7 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
 
     function sendCustomCommand(cmd) {
       const user = document.getElementById('custom-username').value || 'TikTok_VIP';
-      handleViewerChat(user, cmd, false);
+      handleViewerChat(user, cmd, true, false);
     }
 
     function handleChatSubmit(e) {
@@ -2648,7 +2633,7 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       const input = document.getElementById('custom-chat-input');
       const user = document.getElementById('custom-username').value || 'TikTok_VIP';
       if (input.value.trim()) {
-        handleViewerChat(user, input.value, false);
+        handleViewerChat(user, input.value, true, false);
         input.value = '';
       }
     }
@@ -2657,12 +2642,12 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       for (let i = 0; i < 3; i++) {
         const bName = `${BOYS_BOT_NAMES[Math.floor(Math.random() * BOYS_BOT_NAMES.length)]}_${Math.floor(Math.random() * 99)}`;
         const gName = `${GIRLS_BOT_NAMES[Math.floor(Math.random() * GIRLS_BOT_NAMES.length)]}_${Math.floor(Math.random() * 99)}`;
-        handleViewerChat(bName, '1', false);
-        handleViewerChat(gName, '2', false);
+        handleViewerChat(bName, '1', true, false);
+        handleViewerChat(gName, '2', true, false);
       }
     }
 
-    function setAutoBotState(enabled, fromSync = false) {
+    function setAutoBotState(enabled, shouldBroadcast = true, fromSync = false) {
       state.autoBot = enabled;
       const btn = document.getElementById('btn-autobot');
       if (btn) {
@@ -2674,20 +2659,20 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
           btn.className = 'sim-btn px-3 py-1.5 rounded-xl font-extrabold text-xs uppercase tracking-wider bg-white/10 text-slate-300 border border-white/15';
         }
       }
-      if (!fromSync) {
-        broadcastAction('autobot', { enabled: state.autoBot });
+      if (shouldBroadcast && !fromSync) {
+        sendSyncCommand('autobot', { enabled: state.autoBot });
       }
     }
 
     function toggleAutoBot() {
-      setAutoBotState(!state.autoBot, false);
+      setAutoBotState(!state.autoBot, true, false);
     }
 
     function updateBotIntensity() {
       const val = document.getElementById('bot-intensity').value;
       state.botIntervalMs = val === 'chill' ? 1150 : val === 'chaos' ? 280 : 650;
       startBotLoop();
-      broadcastAction('intensity', { intervalMs: state.botIntervalMs });
+      sendSyncCommand('intensity', { intervalMs: state.botIntervalMs });
     }
 
     function toggleSound() {
@@ -2695,32 +2680,36 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       document.getElementById('btn-sound').textContent = sfx.muted ? '🔇' : '🔊';
     }
 
-    function setChromaState(enabled, fromSync = false) {
+    function setChromaState(enabled, shouldBroadcast = true, fromSync = false) {
       state.chromaMode = enabled;
-      document.getElementById('stream-stage').classList.toggle('chroma-mode', state.chromaMode);
-      if (!fromSync) {
-        broadcastAction('chroma', { enabled: state.chromaMode });
+      const stage = document.getElementById('stream-stage');
+      if (stage) stage.classList.toggle('chroma-mode', state.chromaMode);
+      if (shouldBroadcast && !fromSync) {
+        sendSyncCommand('chroma', { enabled: state.chromaMode });
       }
     }
 
     function toggleChroma() {
-      setChromaState(!state.chromaMode, false);
+      setChromaState(!state.chromaMode, true, false);
     }
 
     function toggleFullscreen() {
+      if (IS_OBS_URL_MODE) return;
       document.body.classList.toggle('obs-fullscreen');
       const exitBtn = document.getElementById('exit-fullscreen-btn');
-      if (!IS_OBS_URL_MODE) {
-        exitBtn.classList.toggle('hidden', !document.body.classList.contains('obs-fullscreen'));
-      }
+      exitBtn.classList.toggle('hidden', !document.body.classList.contains('obs-fullscreen'));
       setTimeout(resizeCanvas, 50);
     }
 
-    function resetMatch(fromSync = false) {
+    function resetBattle(shouldBroadcast = true, fromSync = false) {
       state.round = 1;
       state.roundTimer = 90;
       state.boysWins = 0;
       state.girlsWins = 0;
+      state.boysPushes = 0;
+      state.girlsPushes = 0;
+      state.hype = 20;
+      state.combo = 1;
       state.wallNorm = 0.5;
       state.wallVelocity = 0;
       state.roundOver = false;
@@ -2749,13 +2738,13 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       spawnSupporterWave();
       updateHUD();
 
-      if (!fromSync) {
-        broadcastAction('reset', {});
+      if (shouldBroadcast && !fromSync) {
+        sendSyncCommand('reset', {});
       }
     }
 
     function escapeHTML(str) {
-      return str.replace(/[&<>"']/g, (m) => ({
+      return String(str).replace(/[&<>"']/g, (m) => ({
         '&': '&amp;',
         '<': '&lt;',
         '>': '&gt;',
@@ -2768,44 +2757,52 @@ tiktok.connect().then(() => console.log('Connected to @' + username + ' -> ws://
       const rect = canvas.getBoundingClientRect();
       const clickY = e.clientY - rect.top;
       const team = clickY < rect.height * state.wallNorm ? 'boys' : 'girls';
-      triggerTapBurst(team, 6, null, false);
+      triggerTapBurst(team, 8, null, true, false);
     });
 
     /**
-     * BOOT SEQUENCE: APPLY ?obs=1 / ?chroma=1 & AUTO-CONNECT LIVE BRIDGE
+     * BOOT SEQUENCE: APPLY ?obs=1 / ?chroma=1, REQUEST STATE OR START HEARTBEATS
      */
     window.onload = function () {
-      // Populate live OBS URL preview box dynamically based on current host
       const obsInput = document.getElementById('obs-url-display');
       if (obsInput) {
         obsInput.value = getComputedObsUrl(false);
       }
 
-      // Apply ?chroma=1 if present
       if (IS_CHROMA_URL_MODE) {
-        setChromaState(true, true);
+        setChromaState(true, false, true);
       }
 
-      // Apply ?obs=1 clean full-screen stream stage
       if (IS_OBS_URL_MODE) {
         document.body.classList.add('obs-fullscreen');
         const exitBtn = document.getElementById('exit-fullscreen-btn');
         if (exitBtn) exitBtn.classList.add('hidden');
-      }
-
-      if (urlParams.get('bots') === '0') {
-        setAutoBotState(false, true);
+        // In OBS mode, let the controller drive the battle so OBS mirrors every action cleanly
+        setAutoBotState(false, false, true);
+        try {
+          const cached = localStorage.getItem(SYNC_STATE_KEY);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (parsed && parsed.snapshot) applyStateSnapshot(parsed.snapshot);
+          }
+        } catch (e) {}
+        sendSyncCommand('request_state', {}, 'controller');
+      } else {
+        if (urlParams.get('bots') === '0') {
+          setAutoBotState(false, false, true);
+        }
+        spawnSupporterWave();
+        forceSyncStateToOBS();
+        setInterval(forceSyncStateToOBS, 2000);
       }
 
       resizeCanvas();
-      spawnSupporterWave();
       updateHUD();
       startBotLoop();
       requestAnimationFrame(gameLoop);
 
-      // In ?obs=1 mode (or if ?ws= is specified), automatically attempt TikTok Live WebSocket connection
-      if (IS_OBS_URL_MODE || CUSTOM_WS_PARAM) {
-        connectTikTokWebSocket(CUSTOM_WS_PARAM || 'ws://localhost:21213/');
+      if (CUSTOM_WS_PARAM) {
+        connectTikTokWebSocket(CUSTOM_WS_PARAM);
       }
     };
   </script>
